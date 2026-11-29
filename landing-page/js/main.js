@@ -80,24 +80,24 @@ $$('[data-count]').forEach(el => counter.observe(el));
 // ---------- Selector de asesinos ----------
 const KILLERS = [
     {
-        word: 'ART',
-        name: 'Art',
-        role: '// World 01 · The Killer Clown',
-        img: 'img/char-clown.png', alt: 'Art the clown, holding a knife',
-        skin: { img: 'img/char-artSanta.png', label: 'Santa Art', alt: 'Art dressed as Santa, holding an axe' },
-        bio: 'Silent, grinning and never in a hurry. Art slides across fast food joints, playgrounds and a Christmas mall until he hits something, and if that something is a victim, the show goes on.',
-        ability: { icon: '✂', name: 'The Slide', text: 'Moves in a straight line until he hits a wall. Every move counts: you get the minimum plus two.' },
-        tags: ['5 sets', '21 victims', 'Moves: par + 2']
+        word: 'QUITO',
+        name: 'El Sargento',
+        role: '// Caso 01 · Quito · El Sargento de la Central',
+        img: 'img/char-cop.png', alt: 'El Sargento, un policía con lentes oscuros y un cuchillo ensangrentado',
+        skin: null,
+        bio: 'Un policía corrupto que rondaba la Universidad Central. Chantajeaba a los dueños de los locales para que se fueran y le dejaran a los estudiantes borrachos. Mataba con el cuchillo que le regaló su papá antes de abandonarlo. Sigue libre.',
+        ability: { icon: '🔪', name: 'La ronda', text: 'Se desliza en línea recta hasta chocar con algo. Cada movimiento cuenta: tienes el mínimo más dos.' },
+        tags: ['5 escenarios', '21 víctimas', 'Movimientos: mínimo + 2']
     },
     {
-        word: 'JASON',
-        name: 'Jason',
-        role: "// World 02 · Mommy's Good Boy",
-        img: 'img/char-jason.png', alt: 'Jason in his hockey mask, holding a machete',
-        skin: { img: 'img/char-jasonX.png', label: 'Jason X', alt: 'Jason in futuristic armor' },
-        bio: 'He came back from the lake, and this time Mother came with him. Jason hunts camps, rainy city streets and even a spaceship, and the victims here are smarter: the sober ones run.',
-        ability: { icon: '<img src="img/char-momHead.png" alt="">', name: 'Mommy Knows Best', text: "Press Space and his mother's head marks the next 5 moves of the best route. 3 uses per level." },
-        tags: ['5 sets', '36 victims', 'Moves: par + 3', 'Sober victims']
+        word: 'IBARRA',
+        name: 'Don Efraín',
+        role: '// Caso 02 · Ibarra · Las cruces del río Tahuando',
+        img: 'img/char-efrain.png', alt: 'Don Efraín, con sombrero, rosario y machete',
+        skin: { img: 'img/char-brotherHead.png', label: 'Aurelio', alt: 'La cabeza de Aurelio, el hermano de Don Efraín' },
+        bio: 'Vive solo en una casa a orillas del río Tahuando, con el patio lleno de cruces. En 1994 mató a su hermano Aurelio y se quedó con la cabeza, que todavía le habla. Un grupo de Ibarra que soñaba con vivir del cine llegó buscando locación.',
+        ability: { icon: '<img src="img/char-brotherHead.png" alt="">', name: 'Pregúntale al ñaño', text: 'Presiona Espacio y la cabeza de Aurelio marca los siguientes 5 pasos de la mejor ruta. 3 usos por nivel.' },
+        tags: ['5 escenarios', '36 víctimas', 'Movimientos: mínimo + 3', 'Víctimas sobrias']
     }
 ];
 let current = 0;
@@ -126,8 +126,8 @@ function renderKiller(i) {
         $('#kTags').innerHTML = k.tags.map(t => `<li>${t}</li>`).join('');
         $('#bigword').textContent = k.word;
         kImg.src = k.img; kImg.alt = k.alt;
-        $('#kSkinImg').src = k.skin.img;
-        $('#kSkinLabel').textContent = k.skin.label;
+        $('#kSkin').hidden = !k.skin;
+        if (k.skin) { $('#kSkinImg').src = k.skin.img; $('#kSkinLabel').textContent = k.skin.label; }
         swapFields.forEach(el => el.classList.remove('is-out'));
         kImg.classList.remove('is-swapping');
     }, reduceMotion ? 0 : 250);
@@ -136,16 +136,17 @@ $$('.ktab').forEach(t => t.addEventListener('click', () => {
     const i = +t.dataset.k;
     if (i !== current || showingSkin) renderKiller(i);
 }));
-// Botón de disfraz: alterna entre el traje normal y el alternativo
+// Botón del personaje que lo acompaña (la cabeza de Aurelio): alterna entre él y el asesino
 $('#kSkin').addEventListener('click', () => {
     const k = KILLERS[current];
+    if (!k.skin) return;
     showingSkin = !showingSkin;
     kImg.classList.add('is-swapping');
     setTimeout(() => {
         kImg.src = showingSkin ? k.skin.img : k.img;
         kImg.alt = showingSkin ? k.skin.alt : k.alt;
         $('#kSkinImg').src = showingSkin ? k.img : k.skin.img;
-        $('#kSkinLabel').textContent = showingSkin ? 'Classic' : k.skin.label;
+        $('#kSkinLabel').textContent = showingSkin ? k.name : k.skin.label;
         kImg.classList.remove('is-swapping');
     }, reduceMotion ? 0 : 250);
 });
@@ -202,7 +203,7 @@ track.addEventListener('dragstart', e => e.preventDefault());
 
 // Las flechas del teclado mueven el carrusel cuando tiene el foco
 track.tabIndex = 0;
-track.setAttribute('aria-label', 'Sets carousel');
+track.setAttribute('aria-label', 'Carrusel de escenarios');
 track.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); $('#next').click(); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); $('#prev').click(); }

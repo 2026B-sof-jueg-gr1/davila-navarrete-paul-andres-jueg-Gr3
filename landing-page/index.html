@@ -1,78 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Late Night Feature</title>
-    <meta name="description" content="Late Night Feature: a slasher puzzle game. Slide the killer, trap the victims, land the final blow.">
+    <title>Crónicas sin publicar</title>
+    <meta name="description" content="Crónicas sin publicar: un rompecabezas de terror con historias originales de Ecuador. Las historias que a un periodista nunca le dejaron publicar.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Creepster&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Grano de película y rayas que aparecen sobre toda la página -->
+    <!-- Grano de papel viejo y rayas que aparecen sobre toda la página -->
     <div class="grain" aria-hidden="true"></div>
     <div class="scratch" aria-hidden="true"></div>
 
     <!-- ===== Navegación ===== -->
     <header class="nav" id="nav">
-        <a href="#top" class="nav__logo" aria-label="Late Night Feature, home">
-            <span class="logo-mark">LNF</span>
+        <a href="#top" class="nav__logo" aria-label="Crónicas sin publicar, inicio">
+            <span class="logo-mark">CSP</span>
         </a>
         <nav class="nav__links" id="navLinks">
-            <a href="#story">The Game</a>
-            <a href="#killers">Killers</a>
-            <a href="#sets">Sets</a>
-            <a href="#how">How to Play</a>
+            <a href="#story">El juego</a>
+            <a href="#killers">Asesinos</a>
+            <a href="#sets">Escenarios</a>
+            <a href="#how">Cómo se juega</a>
         </nav>
         <a href="../mi-primer-juego/index.html" class="btn btn--sm">
-            <span class="btn__inner">Play now</span>
+            <span class="btn__inner">Jugar</span>
         </a>
-        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false">
+        <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false">
             <span></span><span></span><span></span>
         </button>
     </header>
 
     <main id="top">
-        <!-- ===== Hero ===== -->
+        <!-- ===== Portada ===== -->
         <section class="hero">
             <div class="hero__bg" aria-hidden="true">
-                <img src="img/w1-circus.jpg" alt="">
+                <img src="img/w1-5.png" alt="">
             </div>
-            <div class="hero__curtain hero__curtain--l" aria-hidden="true"></div>
-            <div class="hero__curtain hero__curtain--r" aria-hidden="true"></div>
-            <div class="hero__beam" aria-hidden="true"></div>
 
-            <img class="hero__killer hero__killer--art" src="img/char-clown.png" alt="Art the clown, holding a knife">
-            <img class="hero__killer hero__killer--jason" src="img/char-jason.png" alt="Jason, holding a machete">
+            <img class="hero__killer hero__killer--left" src="img/char-cop.png" alt="El Sargento, un policía con lentes oscuros y un cuchillo ensangrentado">
+            <img class="hero__killer hero__killer--right" src="img/char-efrain.png" alt="Don Efraín, con sombrero, rosario y machete">
 
             <div class="hero__content">
-                <p class="eyebrow"><span class="rec"></span> Now showing · One night only</p>
+                <p class="eyebrow"><span class="rec"></span> Expedientes archivados · Historias de terror ecuatorianas</p>
                 <h1 class="hero__title">
-                    <span class="drip">Late Night</span>
-                    <span class="drip">Feature</span>
+                    <span class="drip">Crónicas</span>
+                    <span class="drip">sin publicar</span>
                 </h1>
-                <p class="hero__tag">Two killers. Ten sets. <em>No survivors.</em></p>
-                <p class="hero__sub">A slasher puzzle game. Slide the killer across the board, trap every victim, then land the final blow.</p>
+                <div class="stamp" aria-hidden="true">No publicar</div>
+                <p class="hero__tag">Dos casos. Diez escenarios. <em>Ninguno salió en el periódico.</em></p>
+                <p class="hero__sub">Un periodista que no puede decir su nombre guardó las historias que su editor nunca le dejó publicar. Esta noche te las cuenta, y tú mueves al asesino.</p>
                 <div class="hero__cta">
                     <a href="../mi-primer-juego/index.html" class="btn btn--lg">
-                        <span class="btn__inner">Play free</span>
+                        <span class="btn__inner">Jugar gratis</span>
                     </a>
-                    <a href="#killers" class="link-arrow">Meet the killers</a>
+                    <a href="#killers" class="link-arrow">Conoce a los asesinos</a>
                 </div>
             </div>
 
             <div class="hero__ticker" aria-hidden="true">
                 <div class="ticker">
-                    <span>Late-Night Food</span><i>✦</i><span>Clown Cafe</span><i>✦</i><span>Locker Room</span><i>✦</i>
-                    <span>Silent Night Mall</span><i>✦</i><span>The Grand Finale</span><i>✦</i><span>Camp Crystal Lake</span><i>✦</i>
-                    <span>Party at the Lake</span><i>✦</i><span>Jason in the Big Apple</span><i>✦</i><span>Space???</span><i>✦</i>
-                    <span>Jason's Shack</span><i>✦</i>
-                    <span>Late-Night Food</span><i>✦</i><span>Clown Cafe</span><i>✦</i><span>Locker Room</span><i>✦</i>
-                    <span>Silent Night Mall</span><i>✦</i><span>The Grand Finale</span><i>✦</i><span>Camp Crystal Lake</span><i>✦</i>
-                    <span>Party at the Lake</span><i>✦</i><span>Jason in the Big Apple</span><i>✦</i><span>Space???</span><i>✦</i>
-                    <span>Jason's Shack</span><i>✦</i>
+                    <span>Shawarmas frente a la Central</span><i>✦</i><span>Calles solitarias</span><i>✦</i><span>El bar de la esquina</span><i>✦</i>
+                    <span>El campus de noche</span><i>✦</i><span>Fiestas de Quito</span><i>✦</i><span>Orillas del río Tahuando</span><i>✦</i>
+                    <span>Puntas junto al fuego</span><i>✦</i><span>El patio de las cruces</span><i>✦</i><span>El trapiche viejo</span><i>✦</i>
+                    <span>El altar de Aurelio</span><i>✦</i><span>Próximamente: Cuenca</span><i>✦</i>
+                    <span>Shawarmas frente a la Central</span><i>✦</i><span>Calles solitarias</span><i>✦</i><span>El bar de la esquina</span><i>✦</i>
+                    <span>El campus de noche</span><i>✦</i><span>Fiestas de Quito</span><i>✦</i><span>Orillas del río Tahuando</span><i>✦</i>
+                    <span>Puntas junto al fuego</span><i>✦</i><span>El patio de las cruces</span><i>✦</i><span>El trapiche viejo</span><i>✦</i>
+                    <span>El altar de Aurelio</span><i>✦</i><span>Próximamente: Cuenca</span><i>✦</i>
                 </div>
             </div>
         </section>
@@ -81,94 +79,94 @@
         <section class="story" id="story">
             <div class="wrap story__grid">
                 <div class="story__text reveal">
-                    <p class="kicker">// The game</p>
-                    <h2 class="h2">We are<br><span class="red">Late Night</span><br>Feature</h2>
-                    <p class="lead">The lights go down. The projector flickers on. Tonight's double feature stars two slasher icons, and you are the one holding the knife.</p>
-                    <p>Every level is a grid. The killer slides in a straight line until something stops him: a fryer, a locker, a taxi, a stranger. Plan each move, because the reel only has so much film.</p>
+                    <p class="kicker">// El juego</p>
+                    <h2 class="h2">Las historias que<br><span class="red">no me dejaron</span><br>publicar</h2>
+                    <p class="lead">Veinte años en la sección de crónica roja. Cada vez que llevaba una de estas historias, el editor la guardaba en un cajón. Él guardó copias. Todas.</p>
+                    <p>Cada caso es una historia distinta, en una ciudad distinta de Ecuador. Cada nivel es una cuadrícula: el asesino se desliza en línea recta hasta chocar con algo, y si choca con una víctima, la elimina. Cada nivel abre con una cinemática, y al cerrar el caso el periodista cuenta cómo terminó.</p>
                     <ul class="stats">
-                        <li><b data-count="2">2</b><span>Killers</span></li>
-                        <li><b data-count="10">10</b><span>Sets</span></li>
-                        <li><b data-count="57">57</b><span>Victims</span></li>
-                        <li><b data-count="3">3</b><span>Difficulties</span></li>
+                        <li><b data-count="2">2</b><span>Casos</span></li>
+                        <li><b data-count="10">10</b><span>Escenarios</span></li>
+                        <li><b data-count="57">57</b><span>Víctimas</span></li>
+                        <li><b data-count="3">3</b><span>Dificultades</span></li>
                     </ul>
                 </div>
                 <figure class="screen reveal">
                     <div class="screen__frame">
-                        <img src="img/menu.jpg" alt="Main menu: a theater marquee with the title, Art on the left and the final girl on the right" loading="lazy">
+                        <img src="img/intro.png" alt="Presentación: el periodista en silueta, sentado en su escritorio con un micrófono y la bandera de Ecuador, mientras cae un sello de NO PUBLICAR" loading="lazy">
                     </div>
-                    <figcaption>Main menu · Reel 01</figcaption>
+                    <figcaption>La presentación · El periodista sin nombre</figcaption>
                 </figure>
             </div>
         </section>
 
         <!-- ===== Asesinos (estilo selector de agentes) ===== -->
         <section class="killers" id="killers">
-            <div class="killers__bigword" aria-hidden="true" id="bigword">ART</div>
+            <div class="killers__bigword" aria-hidden="true" id="bigword">QUITO</div>
             <div class="wrap">
                 <div class="section-head reveal">
-                    <p class="kicker">// The cast</p>
-                    <h2 class="h2">Your <span class="red">killers</span></h2>
-                    <p class="section-head__sub">Each killer brings his own world, his own victims and his own way of playing.</p>
+                    <p class="kicker">// Los expedientes</p>
+                    <h2 class="h2">Los <span class="red">asesinos</span></h2>
+                    <p class="section-head__sub">Cada caso tiene su asesino, su ciudad, sus víctimas y su manera de jugar.</p>
                 </div>
 
                 <div class="killers__stage">
-                    <div class="killers__list" role="tablist" aria-label="Choose a killer">
+                    <div class="killers__list" role="tablist" aria-label="Elige un asesino">
                         <button class="ktab is-active" role="tab" aria-selected="true" data-k="0">
-                            <img src="img/char-clown.png" alt=""><span><small>World 01</small>Art</span>
+                            <img src="img/char-cop.png" alt=""><span><small>Caso 01 · Quito</small>El Sargento</span>
                         </button>
                         <button class="ktab" role="tab" aria-selected="false" data-k="1">
-                            <img src="img/char-jason.png" alt=""><span><small>World 02</small>Jason</span>
+                            <img src="img/char-efrain.png" alt=""><span><small>Caso 02 · Ibarra</small>Don Efraín</span>
                         </button>
                     </div>
 
                     <div class="killers__art">
                         <div class="killers__slash" aria-hidden="true"></div>
-                        <img id="kImg" src="img/char-clown.png" alt="Art the clown">
-                        <button class="skin" id="kSkin" aria-label="Show alternate costume">
-                            <img id="kSkinImg" src="img/char-artSanta.png" alt="">
-                            <span id="kSkinLabel">Santa Art</span>
+                        <img id="kImg" src="img/char-cop.png" alt="El Sargento">
+                        <button class="skin" id="kSkin" aria-label="Ver al personaje que lo acompaña" hidden>
+                            <img id="kSkinImg" src="img/char-brotherHead.png" alt="">
+                            <span id="kSkinLabel">Aurelio</span>
                         </button>
                     </div>
 
                     <div class="killers__info" role="tabpanel" aria-live="polite">
-                        <p class="role" id="kRole">// World 01 · The Killer Clown</p>
-                        <h3 class="killers__name" id="kName">Art</h3>
-                        <p class="killers__bio" id="kBio">Silent, grinning and never in a hurry. Art slides across fast food joints, playgrounds and a Christmas mall until he hits something, and if that something is a victim, the show goes on.</p>
+                        <p class="role" id="kRole">// Caso 01 · Quito · El Sargento de la Central</p>
+                        <h3 class="killers__name" id="kName">El Sargento</h3>
+                        <p class="killers__bio" id="kBio">Un policía corrupto que rondaba la Universidad Central. Chantajeaba a los dueños de los locales para que se fueran y le dejaran a los estudiantes borrachos. Mataba con el cuchillo que le regaló su papá antes de abandonarlo.</p>
                         <div class="ability">
-                            <p class="ability__label">Signature move</p>
+                            <p class="ability__label">Su manera de cazar</p>
                             <div class="ability__row">
-                                <div class="ability__icon" id="kAbIcon">✂</div>
+                                <div class="ability__icon" id="kAbIcon">🔪</div>
                                 <div>
-                                    <h4 id="kAbName">The Slide</h4>
-                                    <p id="kAbText">Moves in a straight line until he hits a wall. Every move counts: you get the minimum plus two.</p>
+                                    <h4 id="kAbName">La ronda</h4>
+                                    <p id="kAbText">Se desliza en línea recta hasta chocar con algo. Cada movimiento cuenta: tienes el mínimo más dos.</p>
                                 </div>
                             </div>
                         </div>
                         <ul class="ktags" id="kTags">
-                            <li>5 sets</li><li>21 victims</li><li>Moves: par + 2</li>
+                            <li>5 escenarios</li><li>21 víctimas</li><li>Movimientos: mínimo + 2</li>
                         </ul>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ===== Escenarios (carrusel estilo mapas) ===== -->
+        <!-- ===== Escenarios (carrusel) ===== -->
         <section class="sets" id="sets">
             <div class="wrap">
                 <div class="section-head section-head--row reveal">
                     <div>
-                        <p class="kicker">// The locations</p>
-                        <h2 class="h2">Your <span class="red">sets</span></h2>
+                        <p class="kicker">// Los lugares</p>
+                        <h2 class="h2">Los <span class="red">escenarios</span></h2>
                     </div>
                     <div class="sets__controls">
-                        <div class="filter" role="group" aria-label="Filter by world">
-                            <button class="is-active" data-w="all">All</button>
-                            <button data-w="1">World 01</button>
-                            <button data-w="2">World 02</button>
+                        <div class="filter" role="group" aria-label="Filtrar por caso">
+                            <button class="is-active" data-w="all">Todos</button>
+                            <button data-w="1">Quito</button>
+                            <button data-w="2">Ibarra</button>
                         </div>
                         <div class="arrows">
-                            <button class="arrow" id="prev" aria-label="Previous set">‹</button>
-                            <button class="arrow" id="next" aria-label="Next set">›</button>
+                            <button class="arrow" id="prev" aria-label="Escenario anterior">‹</button>
+                            <button class="arrow" id="next" aria-label="Escenario siguiente">›</button>
                         </div>
                     </div>
                 </div>
@@ -176,44 +174,48 @@
 
             <div class="sets__track" id="track">
                 <article class="set" data-w="1">
-                    <div class="set__img"><img src="img/w1-fastfood.jpg" alt="Fast food restaurant level with a kitchen and a dirty bathroom" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">1-1</span><h3>Late-Night Food</h3><p>A greasy burger joint after closing time. Mind the fryer.</p><ul><li>3 victims</li><li>15 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w1-1.png" alt="Local de shawarmas con el trompo en la cocina y un baño al fondo" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">1-1</span><h3>Shawarmas frente a la Central</h3><p>El dueño cerró y se fue a su casa. Los chicos se quedaron adentro.</p><ul><li>3 víctimas</li><li>15 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="1">
-                    <div class="set__img"><img src="img/w1-park.jpg" alt="Night playground level with swings and a food truck" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">1-2</span><h3>Clown Cafe</h3><p>A playground at night and a food truck nobody should order from.</p><ul><li>4 victims</li><li>17 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w1-2.png" alt="Calle solitaria junto a la universidad con postes de luz, parada de bus y garúa" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">1-2</span><h3>Calles solitarias</h3><p>A esa hora ya no pasan buses. Solo la patrulla, con las luces apagadas.</p><ul><li>4 víctimas</li><li>17 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="1">
-                    <div class="set__img"><img src="img/w1-locker.jpg" alt="High school locker room level with showers" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">1-3</span><h3>Locker Room</h3><p>The showers flicker. The lockers creak. Someone is still inside.</p><ul><li>4 victims</li><li>20 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w1-3.png" alt="Bar de estudiantes con barra, billar, rocola y el baño al fondo" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">1-3</span><h3>El bar de la esquina</h3><p>Nunca cierra a la hora. Esa noche el dueño salió por la puerta de atrás.</p><ul><li>4 víctimas</li><li>20 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="1">
-                    <div class="set__img"><img src="img/w1-xmas.jpg" alt="Christmas mall level with a tree, Santa's chair and Art dressed as Santa" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">1-4</span><h3>Silent Night Mall</h3><p>Art puts on the red suit. The shoppers put on their last smile.</p><ul><li>5 victims</li><li>22 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w1-4.png" alt="Campus de la universidad de noche con la facultad, un busto y una pileta" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">1-4</span><h3>El campus de noche</h3><p>Dormir la borrachera en una banca. Total, ¿quién iba a revisar?</p><ul><li>5 víctimas</li><li>22 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="1">
-                    <div class="set__img"><img src="img/w1-circus.jpg" alt="Abandoned circus tent level with a ring in the middle" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">1-5</span><h3>The Grand Finale</h3><p>An abandoned big top. The clown is finally home.</p><ul><li>5 victims</li><li>27 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w1-5.png" alt="La calle de la universidad en fiestas de Quito, con la chiva, canelazo y banderines" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">1-5</span><h3>Fiestas de Quito</h3><p>La chiva, el canelazo y la música a todo volumen. Nadie sobrio.</p><ul><li>5 víctimas</li><li>27 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="2">
-                    <div class="set__img"><img src="img/w2-camp.jpg" alt="Lakeside camp level at night with a creek, cabin and campfire" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">2-1</span><h3>Camp Crystal Lake</h3><p>Fog over the water, a campfire and a cabin with the lights still on.</p><ul><li>6 victims</li><li>34 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w2-1.png" alt="Orillas del río Tahuando de noche con la furgoneta, cruces y una fogata" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">2-1</span><h3>Orillas del río Tahuando</h3><p>La otra casa les quedó mal. Esta tenía el patio lleno de cruces.</p><ul><li>6 víctimas</li><li>34 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="2">
-                    <div class="set__img"><img src="img/w2-party.jpg" alt="Lake party level with a boombox and a cooler" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">2-2</span><h3>Party at the Lake</h3><p>Sober victims show up. Stop next to them and they run.</p><ul><li>7 victims</li><li>31 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w2-2.png" alt="Fogata junto a la casa de Don Efraín con damajuanas de puntas" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">2-2</span><h3>Puntas junto al fuego</h3><p>Los que no tomaron están sobrios. Párate a su lado y huyen.</p><ul><li>7 víctimas</li><li>31 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="2">
-                    <div class="set__img"><img src="img/w2-nyc.jpg" alt="Rainy Manhattan street level with taxis and a subway entrance" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">2-3</span><h3>Jason in the Big Apple</h3><p>Rain, taxis and steam from the sewers. The city never sleeps.</p><ul><li>8 victims</li><li>36 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w2-3.png" alt="El patio de las cruces bajo la lluvia, con la cámara del rodaje" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">2-3</span><h3>El patio de las cruces</h3><p>La mejor toma del corto. Y una voz dentro de la casa.</p><ul><li>8 víctimas</li><li>36 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="2">
-                    <div class="set__img"><img src="img/w2-space.jpg" alt="Spaceship level with cryo pods and Jason in armor" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">2-4</span><h3>Space???</h3><p>Red alert aboard the Grendel. In space, no one hears the machete.</p><ul><li>7 victims</li><li>34 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w2-4.png" alt="El trapiche viejo con la molienda, el alambique y costales" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">2-4</span><h3>El trapiche viejo</h3><p>La cámara de los de locaciones seguía grabando.</p><ul><li>7 víctimas</li><li>34 movimientos</li></ul></div>
                 </article>
                 <article class="set" data-w="2">
-                    <div class="set__img"><img src="img/w2-shack.jpg" alt="Forest and log cabin level with the mother's altar" loading="lazy"></div>
-                    <div class="set__body"><span class="set__num">2-5</span><h3>Jason's Shack</h3><p>One door in. A shrine to Mother. The hardest set of the night.</p><ul><li>8 victims</li><li>44 moves</li></ul></div>
+                    <div class="set__img"><img src="img/w2-5.png" alt="La casa de adobe por dentro, con el altar y la cabeza de Aurelio" loading="lazy"></div>
+                    <div class="set__body"><span class="set__num">2-5</span><h3>El altar de Aurelio</h3><p>Una sola puerta. Una cabeza que habla. El nivel más difícil.</p><ul><li>8 víctimas</li><li>44 movimientos</li></ul></div>
+                </article>
+                <article class="set set--soon" data-w="3">
+                    <div class="set__img"><div class="soon"><span class="soon__lock" aria-hidden="true"></span><b>Muy pronto</b></div></div>
+                    <div class="set__body"><span class="set__num">Caso 03</span><h3>Cuenca · La señora de los chuzos</h3><p>El próximo expediente todavía está en el cajón.</p><ul><li>Próximamente</li></ul></div>
                 </article>
             </div>
             <div class="wrap"><div class="progress"><span id="progress"></span></div></div>
@@ -223,41 +225,49 @@
         <section class="how" id="how">
             <div class="wrap">
                 <div class="section-head reveal">
-                    <p class="kicker">// The script</p>
-                    <h2 class="h2">How the <span class="red">night</span> goes</h2>
+                    <p class="kicker">// El guion</p>
+                    <h2 class="h2">Cómo va la <span class="red">noche</span></h2>
                 </div>
 
                 <ol class="steps">
                     <li class="step reveal">
-                        <div class="step__img"><img src="img/w1-xmas.jpg" alt="Board with victims and Santa Art waiting to slide" loading="lazy"></div>
+                        <div class="step__img"><img src="img/cs-crew.png" alt="Cinemática: el grupo de filmación arma las luces mientras Don Efraín afila el machete al fondo" loading="lazy"></div>
                         <div class="step__text">
                             <span class="step__n">01</span>
-                            <h3>Slide</h3>
-                            <p>Arrows or WASD move the killer, and he does not stop until he hits something. Plan the path, use the furniture, and take out every victim before you run out of moves.</p>
+                            <h3>La historia</h3>
+                            <p>Cada nivel abre con una cinemática: los personajes actúan sobre el escenario mientras el periodista narra. Al cerrar el caso, cuenta cómo terminó todo.</p>
                         </div>
                     </li>
                     <li class="step step--flip reveal">
-                        <div class="step__img"><img src="img/final-phase.jpg" alt="The final girl appears in a corner of the board" loading="lazy"></div>
+                        <div class="step__img"><img src="img/w1-2.png" alt="El Sargento en una calle solitaria con las víctimas alrededor" loading="lazy"></div>
                         <div class="step__text">
                             <span class="step__n">02</span>
-                            <h3>Hunt the final girl</h3>
-                            <p>With the board cleared, the last victim shows up. You only get a few moves to corner her before she escapes the theater.</p>
+                            <h3>Deslízate</h3>
+                            <p>Las flechas o WASD mueven al asesino, y no se detiene hasta chocar con algo. Planea la ruta, usa los objetos del escenario y elimina a todas las víctimas antes de quedarte sin movimientos.</p>
                         </div>
                     </li>
                     <li class="step reveal">
-                        <div class="step__img"><img src="img/minigame.jpg" alt="Final blow minigame: a needle moving across a bar with a green zone" loading="lazy"></div>
+                        <div class="step__img"><img src="img/final-phase.png" alt="El último sobreviviente aparece en una esquina del tablero" loading="lazy"></div>
                         <div class="step__text">
                             <span class="step__n">03</span>
-                            <h3>Final blow</h3>
-                            <p>Stop the needle in the green zone three times in a row. The zone shrinks every round, and on Hard it barely exists.</p>
+                            <h3>El último sobreviviente</h3>
+                            <p>Con el tablero limpio aparece la última víctima. Tienes pocos movimientos para alcanzarla antes de que escape.</p>
                         </div>
                     </li>
                     <li class="step step--flip reveal">
-                        <div class="step__img"><img src="img/jason-mom.jpg" alt="Mother's head floating over the board, marking the next five moves" loading="lazy"></div>
+                        <div class="step__img"><img src="img/minigame.png" alt="Golpe final: una aguja que se mueve sobre una barra con una zona verde" loading="lazy"></div>
                         <div class="step__text">
                             <span class="step__n">04</span>
-                            <h3>Listen to Mommy</h3>
-                            <p>In World 02, press Space and Jason's mother marks the next five moves of the best route. Three uses per level, so save them.</p>
+                            <h3>Golpe final</h3>
+                            <p>Detén la aguja en la zona verde tres veces seguidas. La zona se achica en cada ronda, y en Difícil casi no existe.</p>
+                        </div>
+                    </li>
+                    <li class="step reveal">
+                        <div class="step__img"><img src="img/hint.png" alt="La ruta marcada por la cabeza de Aurelio sobre el patio de las cruces" loading="lazy"></div>
+                        <div class="step__text">
+                            <span class="step__n">05</span>
+                            <h3>Pregúntale al ñaño</h3>
+                            <p>En el caso de Ibarra, presiona Espacio y la cabeza de Aurelio marca los siguientes cinco pasos de la mejor ruta. Solo tres veces por nivel: úsalas bien.</p>
                         </div>
                     </li>
                 </ol>
@@ -266,26 +276,26 @@
 
         <!-- ===== Llamado final ===== -->
         <section class="final">
-            <div class="final__bg" aria-hidden="true"><img src="img/w2-camp.jpg" alt=""></div>
-            <img class="final__girl" src="img/char-finalGirl.png" alt="The final girl, looking over her shoulder">
+            <div class="final__bg" aria-hidden="true"><img src="img/w2-3.png" alt=""></div>
+            <img class="final__girl" src="img/char-victimA.png" alt="Una estudiante de pelo negro y falda, mirando de reojo">
             <div class="wrap final__inner reveal">
                 <div class="ticket">
                     <div class="ticket__main">
-                        <p class="kicker">// Admit one</p>
-                        <h2 class="h2">The show starts<br>at <span class="red">midnight</span></h2>
-                        <p>Free in your browser. No download, no account. Just the dark.</p>
-                        <a href="../mi-primer-juego/index.html" class="btn btn--lg"><span class="btn__inner">Play free</span></a>
+                        <p class="kicker">// Expediente archivado</p>
+                        <h2 class="h2">Esta noche se<br>las <span class="red">cuento</span></h2>
+                        <p>Gratis en tu navegador. Sin descargas ni cuentas. Ustedes decidan si debieron publicarse.</p>
+                        <a href="../mi-primer-juego/index.html" class="btn btn--lg"><span class="btn__inner">Jugar gratis</span></a>
                     </div>
                     <div class="ticket__stub">
-                        <p class="ticket__label">Controls</p>
+                        <p class="ticket__label">Controles</p>
                         <dl>
-                            <div><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Move</dd></div>
-                            <div><dt><kbd>Z</kbd></dt><dd>Undo</dd></div>
-                            <div><dt><kbd>R</kbd></dt><dd>Restart</dd></div>
-                            <div><dt><kbd>Space</kbd></dt><dd>Strike / Mommy</dd></div>
-                            <div><dt><kbd>Esc</kbd></dt><dd>Menu</dd></div>
+                            <div><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Mover</dd></div>
+                            <div><dt><kbd>Z</kbd></dt><dd>Deshacer</dd></div>
+                            <div><dt><kbd>R</kbd></dt><dd>Reiniciar</dd></div>
+                            <div><dt><kbd>Espacio</kbd></dt><dd>Golpe / ñaño</dd></div>
+                            <div><dt><kbd>Esc</kbd></dt><dd>Saltar / menú</dd></div>
                         </dl>
-                        <p class="ticket__note">On touch screens: swipe to move, tap to strike.</p>
+                        <p class="ticket__note">En pantallas táctiles: desliza para moverte y toca para atacar.</p>
                     </div>
                 </div>
             </div>
@@ -294,10 +304,10 @@
 
     <footer class="footer">
         <div class="wrap footer__inner">
-            <span class="logo-mark">LNF</span>
-            <p>Late Night Feature · Made by Paul Andrés Dávila Navarrete · Gr3<br>
-            Built with Phaser 3. All art is drawn in code.</p>
-            <p class="footer__fine">A fan-made student project. Viewer discretion advised.</p>
+            <span class="logo-mark">CSP</span>
+            <p>Crónicas sin publicar · Hecho por Paul Andrés Dávila Navarrete · Gr3<br>
+            Hecho con Phaser 3. Los gráficos están dibujados por código; los sprites de Don Efraín y el Sargento son del autor.</p>
+            <p class="footer__fine">Proyecto estudiantil. Historias y personajes ficticios. Se recomienda discreción.</p>
         </div>
     </footer>
 

@@ -3,22 +3,22 @@ class LevelSelectScene extends Phaser.Scene {
     constructor() { super('LevelSelect'); }
 
     create() {
-        drawCinemaBackdrop(this);
-        addTitle(this, 'Select a level', 116, '56px');
+        drawQuitoBackdrop(this);
+        addTitle(this, 'Elige un nivel', 60, '50px');
 
         const buttons = [];
         let start = 0;
         const last = lastPlayedLevel();
-        const info = this.add.text(W / 2, 500, '', {
+        const info = this.add.text(W / 2, 558, '', {
             fontFamily: FONT_BODY, fontSize: '18px', color: '#ff2a45', fontStyle: '600'
         }).setOrigin(0.5);
 
         WORLDS.forEach((world, w) => {
-            const wy = 232 + w * 166;
+            const wy = 180 + w * 152;
             if (!world.levels.length) { this.drawComingSoon(world, w, wy); return; }
             this.drawWorldHeader(world, w, wy, 150);
             if (!worldUnlocked(w)) {
-                this.add.text(W / 2 + 320, wy - 53, `Clear World ${w} to unlock`, {
+                this.add.text(W / 2 + 320, wy - 53, `Cierra el caso ${w} para abrirlo`, {
                     fontFamily: FONT_BODY, fontSize: '15px', color: '#8a7a90', fontStyle: '600'
                 }).setOrigin(1, 0.5);
             }
@@ -33,7 +33,7 @@ class LevelSelectScene extends Phaser.Scene {
                 const baseFocus = btn.setFocus;
                 btn.setFocus = f => {
                     baseFocus(f);
-                    if (f) info.setText(`${lv.name}   ·   ${lv.map.join('').replace(/[^VS]/g, '').length} victims   ·   ${lv.maxMoves} moves`);
+                    if (f) info.setText(`${lv.name}   ·   ${lv.map.join('').replace(/[^VS]/g, '').length} víctimas   ·   ${lv.maxMoves} movimientos`);
                 };
                 this.drawStars(x, y + 50, levelStars(w, l));
                 buttons.push(btn);
@@ -42,16 +42,21 @@ class LevelSelectScene extends Phaser.Scene {
             }
         });
 
-        buttons.push(makeButton(this, W / 2, 580, 'Back', () => this.scene.start('Menu'), { h: 46 }));
+        buttons.push(makeButton(this, W / 2 - 115, 604, 'Volver', () => this.scene.start('Menu'), { w: 210, h: 46 }));
         const backBtn = buttons[buttons.length - 1], backFocus = backBtn.setFocus;
         backBtn.setFocus = f => { backFocus(f); if (f) info.setText(''); };
+        // Volver a ver la presentación del periodista
+        const introBtn = makeButton(this, W / 2 + 115, 604, 'Ver presentación', () => this.scene.start('Intro', { next: 'LevelSelect' }), { w: 210, h: 46, size: '19px' });
+        const introFocus = introBtn.setFocus;
+        introBtn.setFocus = f => { introFocus(f); if (f) info.setText('El periodista cuenta de dónde salen estas historias'); };
+        buttons.push(introBtn);
 
         // Candado arriba a la derecha: pide un código secreto que desbloquea todos los niveles
         this.navLocked = false;
-        const lockBtn = makeButton(this, W / 2 + 300, 116, '', () => this.openCodePrompt(), { w: 58, h: 52 });
-        this.drawLock(W / 2 + 300, 116, 0xefe3c8, GameSettings.unlockAll);
+        const lockBtn = makeButton(this, W / 2 + 300, 60, '', () => this.openCodePrompt(), { w: 58, h: 52 });
+        this.drawLock(W / 2 + 300, 60, 0xefe3c8, GameSettings.unlockAll);
         const lockFocus = lockBtn.setFocus;
-        lockBtn.setFocus = f => { lockFocus(f); if (f) info.setText(GameSettings.unlockAll ? 'All levels unlocked' : 'Enter a secret code'); };
+        lockBtn.setFocus = f => { lockFocus(f); if (f) info.setText(GameSettings.unlockAll ? 'Todos los niveles abiertos' : 'Ingresa un código secreto'); };
         buttons.push(lockBtn);
         setupMenuNav(this, buttons, () => this.scene.start('Menu'), start);
     }
@@ -63,15 +68,15 @@ class LevelSelectScene extends Phaser.Scene {
         const objs = [], add = o => { objs.push(o); return o.setDepth(80); };
         add(this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.75).setInteractive());
         add(this.add.rectangle(W / 2, H / 2, 460, 260, COLORS.panel).setStrokeStyle(3, COLORS.neon));
-        add(this.add.text(W / 2, H / 2 - 88, 'Secret code', { fontFamily: FONT_TITLE, fontSize: '40px', color: '#c8102e' })
+        add(this.add.text(W / 2, H / 2 - 88, 'Código secreto', { fontFamily: FONT_TITLE, fontSize: '40px', color: '#c8102e' })
             .setOrigin(0.5).setShadow(3, 3, '#3a0008', 0, false, true));
         const box = add(this.add.rectangle(W / 2, H / 2 - 10, 300, 58, 0x120a16).setStrokeStyle(2, COLORS.red).setInteractive({ useHandCursor: true }));
         const shown = add(this.add.text(W / 2, H / 2 - 10, '', { fontFamily: FONT_BODY, fontSize: '30px', color: '#efe3c8', fontStyle: '800' }).setOrigin(0.5));
-        const msg = add(this.add.text(W / 2, H / 2 + 40, 'Type the code and press Enter', {
+        const msg = add(this.add.text(W / 2, H / 2 + 40, 'Escribe el código y presiona Enter', {
             fontFamily: FONT_BODY, fontSize: '15px', color: '#8a7a90', fontStyle: '600'
         }).setOrigin(0.5));
         const ok = makeButton(this, W / 2 - 75, H / 2 + 88, 'OK', () => submit(), { w: 120, h: 42, size: '20px' }).setDepth(80);
-        const cancel = makeButton(this, W / 2 + 75, H / 2 + 88, 'Cancel', () => close(), { w: 120, h: 42, size: '20px' }).setDepth(80);
+        const cancel = makeButton(this, W / 2 + 75, H / 2 + 88, 'Cancelar', () => close(), { w: 120, h: 42, size: '20px' }).setDepth(80);
         objs.push(ok.bg, ok.txt, cancel.bg, cancel.txt);
 
         let value = '', done = false;
@@ -120,13 +125,13 @@ class LevelSelectScene extends Phaser.Scene {
                 GameSettings.unlockAll = true;
                 saveSettings();
                 Sfx.play('win');
-                msg.setText('All levels unlocked!').setColor('#ff2a45').setFontSize('20px');
+                msg.setText('¡Todos los niveles abiertos!').setColor('#ff2a45').setFontSize('20px');
                 shown.setColor('#ff2a45');
                 this.cameras.main.flash(300, 200, 16, 46);
                 this.time.delayedCall(1100, () => this.scene.restart());
             } else {
                 Sfx.play('miss');
-                msg.setText('Wrong code').setColor('#ff2a45');
+                msg.setText('Código incorrecto').setColor('#ff2a45');
                 this.tweens.killTweensOf([box, shown]);
                 box.x = shown.x = W / 2;
                 this.tweens.add({ targets: [box, shown], x: '+=8', duration: 50, yoyo: true, repeat: 3 });
@@ -140,7 +145,7 @@ class LevelSelectScene extends Phaser.Scene {
     drawWorldHeader(world, w, y, h) {
         this.add.rectangle(W / 2, y, 680, h, COLORS.panel, 0.9).setStrokeStyle(2, COLORS.red);
         const top = y - h / 2 + 22;
-        this.add.text(W / 2 - 320, top, `World ${w + 1}  ·  ${world.name}`, {
+        this.add.text(W / 2 - 320, top, `Caso ${w + 1}  ·  ${world.place}  ·  ${world.name}`, {
             fontFamily: FONT_BODY, fontSize: '20px', color: '#efe3c8', fontStyle: '800'
         }).setOrigin(0, 0.5);
     }
@@ -149,7 +154,7 @@ class LevelSelectScene extends Phaser.Scene {
     drawLockedTile(x, y, soon) {
         this.add.rectangle(x, y, 100, 70, 0x120a16).setStrokeStyle(2, COLORS.plum);
         if (!soon) { this.drawLock(x, y, COLORS.plum); return; }
-        this.add.text(x, y, 'Soon', { fontFamily: FONT_TITLE, fontSize: '24px', color: '#5a3a66' }).setOrigin(0.5);
+        this.add.text(x, y, 'Pronto', { fontFamily: FONT_TITLE, fontSize: '24px', color: '#5a3a66' }).setOrigin(0.5);
     }
 
     // open: el arco se dibuja levantado y hacia un lado
@@ -173,11 +178,11 @@ class LevelSelectScene extends Phaser.Scene {
 
     drawComingSoon(world, w, y) {
         this.add.rectangle(W / 2, y, 680, 110, 0x120a16, 0.9).setStrokeStyle(2, COLORS.plum);
-        this.add.text(W / 2 - 320, y - 33, `World ${w + 1}  ·  ${world.name}`, {
+        this.add.text(W / 2 - 320, y - 33, `Caso ${w + 1}  ·  ${world.place}  ·  ${world.name}`, {
             fontFamily: FONT_BODY, fontSize: '20px', color: '#8a7a90', fontStyle: '800'
         }).setOrigin(0, 0.5);
         this.drawLock(W / 2 - 150, y + 14, COLORS.plum);
-        const t = this.add.text(W / 2 + 20, y + 14, 'Coming soon', {
+        const t = this.add.text(W / 2 + 20, y + 14, 'Muy pronto', {
             fontFamily: FONT_TITLE, fontSize: '40px', color: '#c8102e'
         }).setOrigin(0.5).setShadow(3, 3, '#3a0008', 0, false, true);
         this.tweens.add({ targets: t, alpha: 0.55, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

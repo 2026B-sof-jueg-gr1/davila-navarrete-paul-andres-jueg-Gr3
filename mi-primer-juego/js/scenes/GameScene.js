@@ -24,13 +24,13 @@ class GameScene extends Phaser.Scene {
         this.history = [];
         this.final = null;
         this.mg = null;
-        this.momLeft = this.world.ability === 'mom' ? this.world.hints : 0;
+        this.headLeft = this.world.ability === 'brother' ? this.world.hints : 0;
         this.hint = null;
         this.hintObjs = [];
         // La escena se reutiliza entre niveles: no arrastrar objetos destruidos del nivel anterior
-        this.momText = null;
-        this.momHead = null;
-        this.momLine = null;
+        this.headText = null;
+        this.headSprite = null;
+        this.headLine = null;
 
         this.parseLevel();
         this.drawBoard();
@@ -38,12 +38,50 @@ class GameScene extends Phaser.Scene {
         this.createHud();
         this.setupInput();
         this.add.image(W / 2, H / 2, 'vignette').setDepth(40);
-        const momTip = () => { if (this.momLeft) this.momSays('Press Space, Jason. Mommy will guide you.'); };
-        if (this.lv.intro) this.busy = true;
-        this.showBanner(`Level ${this.worldIndex + 1}-${this.levelIndex + 1}: ${this.lv.name}`,
-            `Eliminate all ${this.victims.length} victims in ${this.lv.maxMoves} moves`, 1500,
-            this.lv.intro ? () => this.showIntro(this.lv.intro, momTip) : null);
-        if (!this.lv.intro) this.time.delayedCall(2000, momTip);
+        const headTip = () => { if (this.headLeft) this.headSays('Presiona Espacio, Efraín. Tu ñaño te guía.'); };
+        const startLevel = () => {
+            if (this.lv.intro) this.busy = true;
+            this.showBanner(`Nivel ${this.worldIndex + 1}-${this.levelIndex + 1}: ${this.lv.name}`,
+                `Elimina a las ${this.victims.length} víctimas en ${this.lv.maxMoves} movimientos`, 1500,
+                this.lv.intro ? () => this.showIntro(this.lv.intro, headTip) : null);
+            if (!this.lv.intro) this.time.delayedCall(2000, headTip);
+        };
+        // Cinemática con la historia del nivel (js/story.js); al reintentar no se repite
+        const shots = STORY[`${this.worldIndex + 1}-${this.levelIndex + 1}`];
+        this.cutscene = !!(shots && !(data && data.skipIntro));
+        this.afterCutscene = null;
+        if (this.cutscene) {
+            this.busy = true;
+            this.afterCutscene = () => { this.cutscene = false; this.busy = false; startLevel(); };
+            this.scene.launch('Cutscene', {
+                host: this, shots,
+                label: `CASO ${this.worldIndex + 1}  ·  ${(this.world.place || '').toUpperCase()}  ·  NIVEL ${this.worldIndex + 1}-${this.levelIndex + 1}`
+            });
+        } else startLevel();
+        this.events.once('shutdown', () => { if (this.scene.isActive('Cutscene')) this.scene.stop('Cutscene'); });
+    }
+
+    // Punto del tablero al que mira la cámara en una toma de la cinemática
+    cutsceneFocus(at) {
+        const center = cells => cells.length ? {
+            x: cells.reduce((s, p) => s + this.cx(p.c), 0) / cells.length,
+            y: cells.reduce((s, p) => s + this.cy(p.r), 0) / cells.length
+        } : null;
+        let p = null;
+        if (at === 'killer') p = { x: this.cx(this.pc), y: this.cy(this.pr) };
+        else if (at === 'victims') p = center(this.victims);
+        else if (at === 'sober') p = center(this.victims.filter(v => v.sober));
+        else if (at === 'final' && this.finalSpawn) p = center([this.finalSpawn]);
+        else if (at === 'lovers') p = center(this.lv.lovers || []);
+        else if (typeof at === 'string' && at.startsWith('decor:') && this.lv.decor) {
+            const ch = at.slice(6), cells = [];
+            this.lv.decor.forEach((row, r) => [...row].forEach((d, c) => { if (d === ch) cells.push({ r, c }); }));
+            p = center(cells);
+            // Los objetos de varias casillas se miran por el centro
+            const ob = THEMES[this.lv.theme] && THEMES[this.lv.theme].obstacles[ch];
+            if (p && ob && ob.w && this.walls.has(`${cells[0].r},${cells[0].c}`)) p.x += (ob.w - 1) * T / 2;
+        }
+        return p || { x: this.ox + COLS * T / 2, y: this.oy + ROWS * T / 2 };
     }
 
     // ---------- Nivel ----------
@@ -168,11 +206,10 @@ class GameScene extends Phaser.Scene {
             for (let c = 0; c <= COLS; c++) g.lineBetween(this.ox + c * T, this.oy, this.ox + c * T, this.oy + ROWS * T);
             for (let r = 0; r <= ROWS; r++) g.lineBetween(this.ox, this.oy + r * T, this.ox + COLS * T, this.oy + r * T);
         }
-        if (theme && theme.festive) { this.drawFestive(); return; }
-        if (theme && theme.spooky) { this.drawSpooky(); return; }
+        if (theme && theme.fiestas) { this.drawFiestas(); return; }
         if (theme && theme.foggy) { this.drawFoggy(); return; }
         if (theme && theme.rainy) { this.drawRainy(); return; }
-        if (theme && theme.space) { this.drawSpace(); return; }
+        if (theme && theme.bulbs === false) return;
         // Foquitos de feria sobre el tablero
         for (let i = 0; i < 22; i++) {
             const b = this.add.circle(this.ox + 16 + i * ((COLS * T - 32) / 21), this.oy - 7, 3.5,
@@ -200,73 +237,40 @@ class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: this.player, scaleY: 0.42, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
 
-    // Decoración navideña alrededor del tablero: guirnaldas con luces, coronas en las esquinas y nieve
-    drawFestive() {
+    // Fiestas de Quito: banderines rojos y azules arriba y abajo del tablero, foquitos de colores y confeti que cae
+    drawFiestas() {
         const x0 = this.ox - 6, x1 = this.ox + COLS * T + 6, w = x1 - x0;
         const g = this.add.graphics().setDepth(41);
-        [this.oy - 7, this.oy + ROWS * T + 7].forEach((y, k) => {
-            g.lineStyle(7, 0x1f5a2e); g.beginPath();
-            for (let i = 0; i <= 44; i++) { const x = x0 + i * w / 44, yy = y + Math.sin(i * 0.9 + k) * 3; if (i === 0) g.moveTo(x, yy); else g.lineTo(x, yy); }
-            g.strokePath();
-            g.lineStyle(2, 0x2f8a44); g.beginPath();
-            for (let i = 0; i <= 44; i++) { const x = x0 + i * w / 44, yy = y + Math.sin(i * 0.9 + k) * 3 - 2; if (i === 0) g.moveTo(x, yy); else g.lineTo(x, yy); }
-            g.strokePath();
-            for (let i = 0; i < 24; i++) {
-                const x = x0 + 14 + i * (w - 28) / 23;
-                const b = this.add.circle(x, y + Math.sin((x - x0) / w * 44 * 0.9 + k) * 3 + 2, 3.5, [0xff1f3d, 0x3ad86a, 0xf0f0f0][i % 3]).setDepth(42);
-                this.tweens.add({ targets: b, alpha: 0.2, duration: 400 + (i * 97) % 500, yoyo: true, repeat: -1, delay: (i * 131) % 700 });
+        [this.oy - 8, this.oy + ROWS * T + 6].forEach((y, k) => {
+            const sag = i => y + Math.sin((i / 10) * Math.PI) * 4;
+            g.lineStyle(2, 0x3a3d44);
+            for (let seg = 0; seg < 4; seg++) {
+                g.beginPath();
+                for (let i = 0; i <= 10; i++) { const x = x0 + (seg * 10 + i) * w / 40; if (i === 0) g.moveTo(x, sag(i)); else g.lineTo(x, sag(i)); }
+                g.strokePath();
+            }
+            for (let i = 0; i < 40; i++) {
+                const x = x0 + (i + 0.5) * w / 40, yy = sag((i % 10) + 0.5);
+                g.fillStyle(i % 2 ? 0x2a5aa8 : 0xc8102e); g.fillTriangle(x - 7, yy, x + 7, yy, x, yy + 11);
+                g.lineStyle(1, 0x140a0c); g.strokeTriangle(x - 7, yy, x + 7, yy, x, yy + 11);
+            }
+            for (let i = 0; i < 12; i++) {
+                const b = this.add.circle(x0 + 24 + i * (w - 48) / 11, y - 4, 3.5, [0xffd23a, 0xff1f3d, 0x3aff8a, 0x2a5aff][(i + k) % 4]).setDepth(42);
+                this.tweens.add({ targets: b, alpha: 0.2, duration: 300 + (i * 97) % 400, yoyo: true, repeat: -1, delay: (i * 131) % 600 });
             }
         });
-        [[x0, this.oy - 7], [x1, this.oy - 7], [x0, this.oy + ROWS * T + 7], [x1, this.oy + ROWS * T + 7]].forEach(([x, y]) => {
-            g.lineStyle(9, 0x1f5a2e); g.strokeCircle(x, y, 11); g.lineStyle(3, 0x2f8a44); g.strokeCircle(x, y, 13);
-            g.fillStyle(0xff1f3d); [0, 2, 4].forEach(a => g.fillCircle(x + Math.cos(a) * 11, y + Math.sin(a) * 11, 2.2));
-            g.fillStyle(0xc2172f); g.fillTriangle(x - 7, y + 10, x, y + 14, x - 6, y + 18); g.fillTriangle(x + 7, y + 10, x, y + 14, x + 6, y + 18);
-            g.fillCircle(x, y + 13, 3);
-        });
-        // Nieve que cae despacio sobre el escenario (decoración, no bloquea)
-        for (let i = 0; i < 26; i++) {
+        // Confeti de colores que cae despacio sobre la calle (decoración, no bloquea)
+        for (let i = 0; i < 30; i++) {
             const x = this.ox + ((i * 97) % (COLS * T)), top = this.oy - 10, bottom = this.oy + ROWS * T;
-            const f = this.add.circle(x, top + ((i * 53) % (ROWS * T)), 1.5 + (i % 2), 0xffffff, 0.5).setDepth(30);
+            const f = this.add.rectangle(x, top + ((i * 53) % (ROWS * T)), 4, 2, [0xc8102e, 0x2a5aa8, 0xffd23a, 0xf4f4f4][i % 4]).setDepth(30).setAlpha(0.8);
             this.tweens.add({
-                targets: f, y: bottom, x: x + 14 - (i % 4) * 9, duration: 5000 + (i * 311) % 3000, repeat: -1,
+                targets: f, y: bottom, x: x + 16 - (i % 4) * 10, angle: 360, duration: 4500 + (i * 311) % 3000, repeat: -1,
                 onRepeat: () => { f.y = top; f.x = x; }
             });
         }
     }
 
-    // Circo abandonado: banderines rasgados, focos casi todos fundidos y un reflector que barre la pista
-    drawSpooky() {
-        const x0 = this.ox - 6, x1 = this.ox + COLS * T + 6, w = x1 - x0;
-        const g = this.add.graphics().setDepth(41);
-        [this.oy - 8, this.oy + ROWS * T + 6].forEach((y, k) => {
-            const sag = i => y + Math.sin((i / 10) * Math.PI) * 4;
-            g.lineStyle(2, 0x6a5a3a);
-            for (let s = 0; s < 4; s++) {
-                g.beginPath();
-                for (let i = 0; i <= 10; i++) { const x = x0 + (s * 10 + i) * w / 40; if (i === 0) g.moveTo(x, sag(i)); else g.lineTo(x, sag(i)); }
-                g.strokePath();
-            }
-            for (let i = 0; i < 40; i++) {
-                if ((i * 7 + k * 3) % 9 === 0) continue;              // banderines arrancados
-                const x = x0 + (i + 0.5) * w / 40, yy = sag((i % 10) + 0.5);
-                const torn = (i * 5 + k) % 4 === 0;
-                g.fillStyle(i % 2 ? 0xb8ad94 : 0x7a1420, 0.9);
-                g.fillTriangle(x - 7, yy, x + 7, yy, x + (torn ? 3 : 0), yy + (torn ? 6 : 11));
-                g.lineStyle(1, 0x140a0c); g.strokeTriangle(x - 7, yy, x + 7, yy, x + (torn ? 3 : 0), yy + (torn ? 6 : 11));
-            }
-            for (let i = 0; i < 11; i++) {
-                const x = x0 + 20 + i * (w - 40) / 10, alive = (i + k) % 4 === 1;
-                const b = this.add.circle(x, y - 4, 3.5, alive ? 0xff1f3d : 0x3a2a1a).setDepth(42);
-                if (alive) this.tweens.add({ targets: b, alpha: 0.1, duration: 60, yoyo: true, repeat: -1, repeatDelay: 700 + i * 230, hold: 120 });
-            }
-        });
-        // Reflector que recorre la pista y a veces parpadea
-        const spot = this.add.image(this.cx(3), this.cy(5), 'spot').setDepth(9).setBlendMode(Phaser.BlendModes.ADD).setScale(1.1).setAlpha(0.8);
-        this.tweens.add({ targets: spot, x: this.cx(7), y: this.cy(4), duration: 4200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.tweens.add({ targets: spot, alpha: 0.2, duration: 70, yoyo: true, repeat: -1, repeatDelay: 2600, hold: 90 });
-    }
-
-    // Campamento: niebla del lago que cruza el tablero y luciérnagas.
+    // Orilla del río: niebla que cruza el tablero y luciérnagas.
     // Con indoor (zona de piso bajo techo), la niebla y las luciérnagas se quedan afuera.
     drawFoggy() {
         const theme = THEMES[this.lv.theme], zone = (r, c) => {
@@ -305,7 +309,7 @@ class GameScene extends Phaser.Scene {
         return key;
     }
 
-    // Manhattan: lluvia en diagonal, relámpagos de vez en cuando y vapor que sale de las alcantarillas (m)
+    // Lluvia en diagonal, relámpagos de vez en cuando y vapor que sale de las alcantarillas (m), si las hay
     drawRainy() {
         const mask = this.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(this.ox, this.oy, COLS * T, ROWS * T).createGeometryMask();
         for (let i = 0; i < 60; i++) {
@@ -339,30 +343,6 @@ class GameScene extends Phaser.Scene {
         });
     }
 
-    // Nave espacial: estrellas que titilan alrededor del tablero, alarma roja que late y chispas del androide roto (D)
-    drawSpace() {
-        for (let i = 0; i < 40; i++) {
-            const side = i % 4, k = (i * 97) % 1000 / 1000;
-            const x = side < 2 ? this.ox - 20 + k * (COLS * T + 40) : (side === 2 ? this.ox - 16 : this.ox + COLS * T + 16) + ((i * 7) % 9) - 4;
-            const y = side >= 2 ? this.oy - 10 + k * (ROWS * T + 20) : (side === 0 ? this.oy - 16 : this.oy + ROWS * T + 16) + ((i * 5) % 7) - 3;
-            const st = this.add.image(x, y, 'spStar').setDepth(41).setScale(0.6 + (i % 3) * 0.3);
-            this.tweens.add({ targets: st, alpha: 0.15, duration: 500 + (i * 131) % 900, yoyo: true, repeat: -1, delay: (i * 173) % 1500 });
-        }
-        const alarm = this.add.rectangle(this.ox + COLS * T / 2, this.oy + ROWS * T / 2, COLS * T, ROWS * T, 0xff1030, 0).setDepth(29);
-        this.tweens.add({ targets: alarm, fillAlpha: 0.1, duration: 700, yoyo: true, repeat: -1, repeatDelay: 1600, ease: 'Sine.easeInOut' });
-        this.lv.decor.forEach((row, r) => [...row].forEach((ch, c) => {
-            if (ch !== 'D' || !this.walls.has(`${r},${c}`)) return;
-            this.time.addEvent({
-                delay: 1800, loop: true, callback: () => {
-                    for (let k = 0; k < 5; k++) {
-                        const sp = this.add.circle(this.cx(c) + 12, this.cy(r) - 12, 1.5, k % 2 ? 0xffd23a : 0xffffff).setDepth(31);
-                        this.tweens.add({ targets: sp, x: sp.x + (k - 2) * 7, y: sp.y + 6 + k * 3, alpha: 0, duration: 380, onComplete: () => sp.destroy() });
-                    }
-                }
-            });
-        }));
-    }
-
     // ---------- HUD ----------
     createHud() {
         const style = { fontFamily: FONT_BODY, fontSize: '18px', color: '#efe3c8', fontStyle: '600' };
@@ -372,16 +352,16 @@ class GameScene extends Phaser.Scene {
 
         const small = { w: 100, h: 34, size: '15px' };
         const right = this.ox + COLS * T;
-        makeButton(this, right - 270, 34, 'Undo', () => this.undo(), small);
-        makeButton(this, right - 160, 34, 'Restart', () => this.scene.restart({ world: this.worldIndex, level: this.levelIndex }), small);
-        makeButton(this, right - 50, 34, 'Levels', () => this.scene.start('LevelSelect'), small);
+        makeButton(this, right - 270, 34, 'Deshacer', () => this.undo(), small);
+        makeButton(this, right - 160, 34, 'Reiniciar', () => this.scene.restart({ world: this.worldIndex, level: this.levelIndex, skipIntro: true }), small);
+        makeButton(this, right - 50, 34, 'Niveles', () => this.scene.start('LevelSelect'), small);
 
-        if (this.momLeft) {
-            const icon = this.add.image(this.ox + 16, H - 26, 'momHead').setScale(0.36).setDepth(41).setInteractive({ useHandCursor: true });
-            icon.on('pointerdown', () => this.callMother());
-            this.momText = this.add.text(this.ox + 34, H - 26, '', { ...style, fontSize: '16px' }).setOrigin(0, 0.5).setDepth(41);
+        if (this.headLeft) {
+            const icon = this.add.image(this.ox + 16, H - 26, 'brotherHead').setScale(0.36).setDepth(41).setInteractive({ useHandCursor: true });
+            icon.on('pointerdown', () => this.callBrother());
+            this.headText = this.add.text(this.ox + 34, H - 26, '', { ...style, fontSize: '16px' }).setOrigin(0, 0.5).setDepth(41);
         }
-        const help = this.momLeft ? 'Arrows/WASD move, Z undo, R restart, Space: Mommy' : 'Arrows or WASD to move, Z to undo, R to restart';
+        const help = this.headLeft ? 'Flechas/WASD mover, Z deshacer, R reiniciar, Espacio: ñaño' : 'Flechas o WASD para moverte, Z deshacer, R reiniciar';
         this.add.text(W / 2, H - 26, help, {
             fontFamily: FONT_BODY, fontSize: '14px', color: '#efe3c8'
         }).setOrigin(0.5).setAlpha(0.55).setDepth(41);
@@ -389,15 +369,15 @@ class GameScene extends Phaser.Scene {
     }
 
     updateHud() {
-        this.killText.setText(`Level ${this.worldIndex + 1}-${this.levelIndex + 1}   Victims ${this.kills}/${this.victims.length}`);
-        this.moveText.setText(`Moves ${this.moves}/${this.lv.maxMoves}   Par ${this.lv.par}`);
-        if (this.momText) this.momText.setText(`× ${this.momLeft}`);
+        this.killText.setText(`Nivel ${this.worldIndex + 1}-${this.levelIndex + 1}   Víctimas ${this.kills}/${this.victims.length}`);
+        this.moveText.setText(`Movimientos ${this.moves}/${this.lv.maxMoves}   Mínimo ${this.lv.par}`);
+        if (this.headText) this.headText.setText(`× ${this.headLeft}`);
         if (this.phase === 'final') {
-            this.statusText.setText(`Escapes in ${this.finalMovesLeft}`);
+            this.statusText.setText(`Escapa en ${this.finalMovesLeft}`);
             this.statusText.setColor(this.finalMovesLeft <= 1 ? '#ffffff' : '#ff2a45');
         } else if (this.phase === 'hunt') {
             const left = this.lv.maxMoves - this.moves;
-            this.statusText.setText(`${left} moves left`);
+            this.statusText.setText(`Quedan ${left} mov.`);
             this.statusText.setColor(left <= 2 ? '#ffffff' : '#ff2a45');
         } else this.statusText.setText('');
     }
@@ -410,20 +390,21 @@ class GameScene extends Phaser.Scene {
             ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right'
         };
         this.input.keyboard.on('keydown', e => {
+            if (this.cutscene) return;
             if (this.phase === 'minigame') {
                 if (e.code === 'Space' || e.code === 'Enter') this.strike();
                 return;
             }
-            if (e.code === 'Space') { this.callMother(); return; }
+            if (e.code === 'Space') { this.callBrother(); return; }
             if (keyDir[e.code]) this.tryMove(DIRS[keyDir[e.code]]);
             else if (e.code === 'KeyZ') this.undo();
-            else if (e.code === 'KeyR') this.scene.restart({ world: this.worldIndex, level: this.levelIndex });
+            else if (e.code === 'KeyR') this.scene.restart({ world: this.worldIndex, level: this.levelIndex, skipIntro: true });
             else if (e.code === 'Escape') this.scene.start('LevelSelect');
         });
 
         this.input.on('pointerdown', p => {
             if (this.phase === 'minigame') { this.strike(); return; }
-            this.swipe = p.y > HUD_H ? { x: p.x, y: p.y } : null;
+            this.swipe = p.y > HUD_H && !this.cutscene ? { x: p.x, y: p.y } : null;
         });
         this.input.on('pointerup', p => {
             if (!this.swipe || this.phase === 'minigame') return;
@@ -508,8 +489,8 @@ class GameScene extends Phaser.Scene {
         this.busy = true;
         this.statusText.setText('');
         Sfx.play('bump');
-        this.showBanner('Out of moves', `The victims got away. You have ${this.lv.maxMoves} moves`, 1700,
-            () => this.scene.restart({ world: this.worldIndex, level: this.levelIndex }));
+        this.showBanner('Sin movimientos', `Las víctimas escaparon. Tienes ${this.lv.maxMoves} movimientos`, 1700,
+            () => this.scene.restart({ world: this.worldIndex, level: this.levelIndex, skipIntro: true }));
     }
 
     lunge(d, onDone) {
@@ -525,7 +506,7 @@ class GameScene extends Phaser.Scene {
         this.kills++;
         this.scareVictims();
         this.updateHud();
-        if (this.world.killerTex === 'clown') Sfx.play('honk');
+        if (this.world.killerTex === 'cop') Sfx.play('whistle');
         this.time.delayedCall(120, () => Sfx.play('kill'));
         this.lunge(d);
         this.killFx(v);
@@ -598,7 +579,7 @@ class GameScene extends Phaser.Scene {
         add(this.add.text(W / 2, H / 2 + 4, intro.lines.join('\n'), {
             fontFamily: FONT_BODY, fontSize: '17px', color: '#efe3c8', align: 'center', lineSpacing: 7, wordWrap: { width: 340 }
         }).setOrigin(0.5));
-        const go = add(this.add.text(W / 2, H / 2 + 128, 'Press any key or tap to start', {
+        const go = add(this.add.text(W / 2, H / 2 + 128, 'Presiona cualquier tecla o toca para empezar', {
             fontFamily: FONT_BODY, fontSize: '15px', color: '#ff2a45', fontStyle: '600'
         }).setOrigin(0.5));
         this.tweens.add({ targets: go, alpha: 0.35, duration: 600, yoyo: true, repeat: -1 });
@@ -702,7 +683,7 @@ class GameScene extends Phaser.Scene {
         this.updateHud();
     }
 
-    // ---------- Habilidad de Jason: la cabeza de su madre marca la mejor ruta ----------
+    // ---------- Habilidad de Don Efraín: la cabeza de su hermano Aurelio marca la mejor ruta ----------
     // Ruta más corta desde la posición actual: hasta eliminar a todas las víctimas, o hasta alcanzar a la víctima final
     bestPath() {
         const final = this.phase === 'final', vs = this.victims;
@@ -757,26 +738,26 @@ class GameScene extends Phaser.Scene {
         return null;
     }
 
-    callMother() {
+    callBrother() {
         if (!this.world.ability || this.busy || this.hint || (this.phase !== 'hunt' && this.phase !== 'final')) return;
-        if (this.momLeft <= 0) { this.momSays('Mommy has nothing more to say...'); return; }
+        if (this.headLeft <= 0) { this.headSays('Aurelio ya no tiene nada que decir...'); return; }
         const path = this.bestPath();
         const left = this.phase === 'final' ? this.finalMovesLeft : this.lv.maxMoves - this.moves;
-        if (!path || path.length > left) { this.momSays("It's too late, Jason... undo."); return; }
-        this.momLeft--;
+        if (!path || path.length > left) { this.headSays('Muy tarde, ñaño... deshaz.'); return; }
+        this.headLeft--;
         this.hint = path.slice(0, 5);
         this.drawHint();
-        this.momSays(this.phase === 'final' ? 'Kill her for Mommy!' : 'Kill them for Mommy...');
+        this.headSays(this.phase === 'final' ? '¡Que no llegue a la carretera!' : 'Todos, Efraín. Por mí.');
         this.updateHud();
     }
 
-    // La cabeza flota sobre Jason, dice su frase y se desvanece
-    momSays(text) {
-        if (this.momHead) { this.momHead.destroy(); this.momLine.destroy(); }
+    // La cabeza flota sobre Don Efraín, dice su frase y se desvanece
+    headSays(text) {
+        if (this.headSprite) { this.headSprite.destroy(); this.headLine.destroy(); }
         const x = Phaser.Math.Clamp(this.player.x, this.ox + 60, this.ox + COLS * T - 60);
         const y = Math.max(this.oy + 50, this.player.y - 80);
-        const head = this.momHead = this.add.image(x, y, 'momHead').setDepth(46).setScale(0).setAlpha(0.95);
-        const line = this.momLine = this.add.text(x, y + 50, text, { fontFamily: FONT_TITLE, fontSize: '24px', color: '#d8cfc0' })
+        const head = this.headSprite = this.add.image(x, y, 'brotherHead').setDepth(46).setScale(0).setAlpha(0.95);
+        const line = this.headLine = this.add.text(x, y + 50, text, { fontFamily: FONT_TITLE, fontSize: '24px', color: '#d8cfc0' })
             .setOrigin(0.5).setDepth(46).setAlpha(0).setShadow(2, 2, '#000', 0, false, true);
         line.x = Phaser.Math.Clamp(x, this.ox + line.width / 2, this.ox + COLS * T - line.width / 2);
         Sfx.play('appear');
@@ -786,7 +767,7 @@ class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: line, alpha: 1, duration: 250, delay: 150 });
         this.tweens.add({
             targets: [head, line], alpha: 0, duration: 400, delay: 2200,
-            onComplete: () => { head.destroy(); line.destroy(); if (this.momHead === head) this.momHead = null; }
+            onComplete: () => { head.destroy(); line.destroy(); if (this.headSprite === head) this.headSprite = null; }
         });
     }
 
@@ -851,7 +832,7 @@ class GameScene extends Phaser.Scene {
 
         Sfx.play('appear');
         this.updateHud();
-        this.showBanner('Final Girl', `Catch her in ${this.lv.finalMoves} moves or she escapes`, 1700,
+        this.showBanner('Último sobreviviente', `Tienes ${this.lv.finalMoves} movimientos antes de que escape`, 1700,
             () => { this.busy = false; });
     }
 
@@ -860,7 +841,7 @@ class GameScene extends Phaser.Scene {
         this.busy = true;
         this.statusText.setText('');
         this.fleeFinal();
-        this.showBanner('She escaped', 'Level cleared, but with fewer points', 1400);
+        this.showBanner('Se escapó', 'Nivel superado, pero con menos puntos', 1400);
         this.time.delayedCall(1700, () => this.endLevel(false, 0));
     }
 
@@ -886,11 +867,11 @@ class GameScene extends Phaser.Scene {
         const dim = add(this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.78)).setAlpha(0);
         this.tweens.add({ targets: dim, alpha: 1, duration: 200 });
         add(this.add.rectangle(W / 2, H / 2, 540, 280, COLORS.panel).setStrokeStyle(3, COLORS.neon));
-        const mgTitle = add(this.add.text(W / 2, H / 2 - 100, 'Final Blow', { fontFamily: FONT_TITLE, fontSize: '48px', color: '#c8102e' })
+        const mgTitle = add(this.add.text(W / 2, H / 2 - 100, 'Golpe final', { fontFamily: FONT_TITLE, fontSize: '48px', color: '#c8102e' })
             .setOrigin(0.5).setShadow(3, 3, '#3a0008', 0, false, true));
         objs.push(addDrips(this, mgTitle, 61));
         mgTitle.setDepth(62);
-        add(this.add.text(W / 2, H / 2 - 50, 'Press Space or tap when the needle is in the green zone', {
+        add(this.add.text(W / 2, H / 2 - 50, 'Presiona Espacio o toca cuando la aguja esté en la zona verde', {
             fontFamily: FONT_BODY, fontSize: '16px', color: '#efe3c8'
         }).setOrigin(0.5));
         add(this.add.rectangle(W / 2, barY, barW, 30, 0x0c060e).setStrokeStyle(2, COLORS.bone));
@@ -962,7 +943,7 @@ class GameScene extends Phaser.Scene {
             f.alive = false;
             f.ring.destroy();
             const d = { dr: Math.sign(f.r - this.pr), dc: Math.sign(f.c - this.pc) };
-            if (this.world.killerTex === 'clown') Sfx.play('honk');
+            if (this.world.killerTex === 'cop') Sfx.play('whistle');
             this.time.delayedCall(120, () => Sfx.play('kill'));
             this.lunge(d);
             this.killFx(f);
@@ -970,7 +951,7 @@ class GameScene extends Phaser.Scene {
             this.time.delayedCall(1300, () => this.endLevel(true, bonus));
         } else {
             this.fleeFinal();
-            this.showBanner('She escaped', 'Level cleared, but with fewer points', 1400);
+            this.showBanner('Se escapó', 'Nivel superado, pero con menos puntos', 1400);
             this.time.delayedCall(1700, () => this.endLevel(false, 0));
         }
     }
@@ -985,11 +966,24 @@ class GameScene extends Phaser.Scene {
         const newBest = total > (GameSettings.best || 0);
         if (newBest) { GameSettings.best = total; saveSettings(); }
         recordLevelResult(this.worldIndex, this.levelIndex, stars);
-        this.scene.start('Result', {
+        const result = {
             killPoints, efficiency, finalKilled, finalBonus, total, stars, newBest,
             moves: huntMoves, par: this.lv.par,
             world: this.worldIndex, level: this.levelIndex, victims: this.victims.length
-        });
+        };
+        // Al terminar el último nivel de un caso, el periodista cuenta cómo terminó la historia (js/story.js, "caso-nivel-fin")
+        const epilogue = STORY[`${this.worldIndex + 1}-${this.levelIndex + 1}-fin`];
+        if (epilogue) {
+            this.cutscene = true;
+            this.busy = true;
+            this.afterCutscene = () => this.scene.start('Result', result);
+            this.scene.launch('Cutscene', {
+                host: this, shots: epilogue,
+                label: `CASO ${this.worldIndex + 1}  ·  ${(this.world.place || '').toUpperCase()}  ·  CÓMO TERMINÓ`
+            });
+            return;
+        }
+        this.scene.start('Result', result);
     }
 
     // ---------- Utilidades ----------
@@ -999,6 +993,8 @@ class GameScene extends Phaser.Scene {
             .setStrokeStyle(3, COLORS.red);
         const t1 = this.add.text(W / 2, y - 16, title, { fontFamily: FONT_TITLE, fontSize: '46px', color: '#c8102e' })
             .setOrigin(0.5).setDepth(51).setAlpha(0).setShadow(3, 3, '#3a0008', 0, false, true);
+        // Los nombres largos se achican para que quepan en el cartel
+        if (t1.width > W - 40) t1.setScale((W - 40) / t1.width);
         const t2 = this.add.text(W / 2, y + 30, sub, { fontFamily: FONT_BODY, fontSize: '18px', color: '#ff2a45', fontStyle: '600' })
             .setOrigin(0.5).setDepth(51).setAlpha(0);
         this.tweens.add({ targets: strip, scaleY: 1, duration: 180, ease: 'Quad.easeOut' });

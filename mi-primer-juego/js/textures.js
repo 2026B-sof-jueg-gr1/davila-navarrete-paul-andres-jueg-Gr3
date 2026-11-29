@@ -1,6 +1,6 @@
 // Todas las texturas se dibujan por código: el juego no depende de imágenes externas
 function generateTextures(scene) {
-    if (scene.textures.exists('clown')) return;
+    if (scene.textures.exists('cop')) return;
     const mk = (key, w, h, draw) => {
         const g = scene.make.graphics({ x: 0, y: 0, add: false });
         draw(g);
@@ -49,7 +49,16 @@ function generateTextures(scene) {
     const PAL_KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     const HAT_PAD = 40;
     const CHAR_MAPS = {};
+    // Piel de los adolescentes un poco menos pálida: los tonos beige claros (piel y sus sombras) se entibian;
+    // el pelo rubio, la ropa y los contornos no cambian. Las copias con accesorios heredan la paleta ya corregida.
+    const TEENS = /^(victim[A-I]|finalGirl)$/;
+    const warmSkin = c => {
+        const r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+        if (!(r >= g && g >= b && r >= 140 && r - b >= 12 && r - b <= 48 && (r - b) / r < 0.25)) return c;
+        return (Math.round(r * 0.97) << 16) | (Math.round(g * 0.87) << 8) | Math.round(b * 0.76);
+    };
     const pixelMap = (key, rows, pal, extra, pad = 0) => {
+        if (TEENS.test(key)) pal = Array.isArray(pal) ? pal.map(warmSkin) : Object.fromEntries(Object.entries(pal).map(([k, c]) => [k, warmSkin(c)]));
         CHAR_MAPS[key] = { rows, pal };
         const w = rows[0].length * 2;
         mk(key, w, 170 + pad, g => {
@@ -62,99 +71,496 @@ function generateTextures(scene) {
         });
     };
 
-    // Asesino del mundo 1, Art el payaso: pixel art fiel a la imagen de referencia (59x85 px, cada píxel a 2 px) con cuchillo
-    const CLOWN_MAP = [
-        '..........................................KKKK.............',
-        '.........................................KKKKKKK...........',
-        '.........................................KKKKKKKK..........',
-        '.......................................KKKKKKKKKK..........',
-        '......................................KKKKKKKKKKK..........',
-        '.................................KKKKKDDDDKKKKKK...........',
-        '...............................KKGGGGGLLLLDDDKKKK..........',
-        '..............................KGGGLLLLLWWWWWLDDKKK.........',
-        '.............................KGGGLLLLWWWWWWWWWLDKK.........',
-        '............................KGGGLLLLWWWWWWWWWWWLK..........',
-        '............................KGGGLLLWWWWWWWWWWWWWK..........',
-        '............................KGGLLWWWWWWWWWWWWWWWLK.........',
-        '...........................KGGGLWGWWWKKKKKWWWWWLLLK........',
-        '...........................KGGLWGWWWKWWWWWKWWWWKKLK........',
-        '...........................KGGLGWWWKWWWWWWWKWWKWWKK........',
-        '...........................KGLGWWWWWWWWWWWWKWWKWWWK........',
-        '..........................KGGGWWGWWWWWKKKKWWWWWWWK.........',
-        '..........................KGWWWGWWWWWKKKKKKWWWWKKK....K....',
-        '..........................KWWWWGWWWWKKKKPPKKWWKKPK...KSK...',
-        '...........................KWWGGWWWWKKKPPKWKKWKKWK...KSsK..',
-        '...........................KGGGGWWWWWKKKPKKKKWKKKKK..KSsK..',
-        '...........................KGGGGWWKWWWWKKKKKKWWKGLKK.KSsK..',
-        '............................KGGGWWLKWWWWLLKKWWWKLWWK.KSsK..',
-        '............................KGGGGWWLKKWWWWWLLWWKWWK..KSsK..',
-        '...........................KKKGGGWWWLKKWWWWKWLWLKK...KSBK..',
-        '.........................KKLKKKGGGWWWLKWWWKWWWWWKK...KBBK..',
-        '......................KKKLLLKKWKGGWWWLKWWKKKKWKLKK...KBBK..',
-        '....................KKLLLLLGGKKWKGGWWWWWKKKKKKWKGK...KSBK..',
-        '..................KKKKKKLLGGLKKKWKGWWWWWKKRKKKKKKK...KSsK..',
-        '................KKKKKKKKKLLLLLKKKKGGGWWWKKPKRKRKKK...KSBK..',
-        '..............KKDWWWWKKKKLLLLGGKKKKGGGWWKKKKPKPKKK...KSsK..',
-        '.............KKKKKKWWWKKKKLWWGGGKKKKGGGWKPKKKKKKK....KSsK..',
-        '............KKKKKKKKWWKKKKWWWGGGGWKKKGGWKKKPKPKLK..KDDDDDK.',
-        '...........KKKKKKDDDKWWKKKKWWGGWWWWKKKGGWKKKKKKLK...KKKKK..',
-        '..........KKKKKKDDDDDWWWKKKWWWWWWWGGGKGGWWKKKKLKKK.KWWWWWK.',
-        '.........KKKKKKKDDDDDWWWKKKKWWWWWWGGGGKKWWWWWWLKKKKKWWWWWWK',
-        '.......KKKKKKKKKDDDDDKWWWKKKKWWWWGGGGWWKKWWWWLKKKLKWWWWWWWK',
-        '....KKKKKKKKKKKKDDDDKLWWWKKKKKWWWGGGWWWGGKKWWKKLKWKWWWWWWWK',
-        '...KKWWWWKKKKKKKKDKKLLWWWWKKKKKKWWWWWWWWWWKKKKLLKWKWWWWWWLK',
-        '..KKLWWWWWKWWKKKKKKLLLWGWWWWKKKKKKWWWWWWKKKKKLLLKWLKLWWWWLK',
-        '.KKLWWWWWWKWWKKKKKKLLWWGGWWWWWKKKKKKKKKKKKKKLLLLKWWKLWWWLLK',
-        '.KKLWWWWWWKWLKKKKKLLLWWGGWWWWWWWWKKKKKKKKKKLLLLLLKKWKLLLLLK',
-        'KKKLWWWWWWKLLKK..KLLWGWWGGWWWWWWWWWWKKKKKKKLLLLLKKRKKLLLLLK',
-        'KKKLLWWWWWKKK....KLLWGWWGGGWWWWWWDDKKKKKKKWLLLLKWWKPRKKKKK.',
-        'KKKLLLWWWLK.....KLLLWGWWWGGGWWWWDDDDKKKKKKWWWLKWWWWKPPRRK..',
-        'KKKKLLLLLKK.....KLLWWGGWWWGGGWWWDDDDKKK...KWWWWWWWWWKKKKK..',
-        '.KRKKDDDKK......KLLWWGGWWWGGGWWWDDDDKK.....KKWWWWWWWGGGGK..',
-        '.KPPRKKK........KLWWWGGWWWWWWWWWWDDKK........KGGWWWGGGGK...',
-        '..KKKK..........KLWWWWGWWWWWWWWWWKKKK.........KGGGGGGGK....',
-        '...............KLWWWWWGGWWWWWWDDKKKK...........KKGGGGK.....',
-        '...............KWWGWWWGGGWWWWDDDDKK..............KKKK......',
-        '...............KWWGGWWWGGGWWWDDDDKK........................',
-        '..............KWWWGGWWWGGGWWWDDDDKK........................',
-        '..............KWWWWWGGWWWGGGWWDDKKK........................',
-        '.............KWWWWWWWGGWWWWWWWWKKKKK.......................',
-        '.............KWWWWWWWWGGGWWWWWWKKKKKKK.....................',
-        '............KWWWWWGGWWWWGGWWWWWKKKDDDDKK...................',
-        '............KWWWWWWGWWWWWWWWWWKKKDKKDDDDKK.................',
-        '............KWWWWWWGGWWWWWWWWWKKKKKDDDDDDDK................',
-        '............KWWWWWWWGGWWWWWWWKKKKKDDKKKKDDDK...............',
-        '.............KWWWWWWWGGGWWKWKKKKKKKKKKKDDDDK...............',
-        '.............KWWWWWWWWGGWWKKKKKKKKKKKKDKKKKKK..............',
-        '..............KWWWWWWWWWWWK..KKKKKKKKKKKKKKKK..............',
-        '..............KWWWWWWWWWWWK....KKKKKKKKKKKKKKK.............',
-        '..............KLWWWWWWWWWWK......KKKKKKKKKKKKK.............',
-        '..............KLLWWWWWWWWWK........KKKKKKKKKKK.............',
-        '.............KGLLWWWWWWWWLK........KKKKKKKKKKK.............',
-        '............KKLLLWWWWWWWWLK........KKKKKKKKKKKK............',
-        '............KGLLLLWWWWWLLLK........KKKKKKKKKKKK............',
-        '...........KGGGLLLLLWWLLLK........KKKKKKKKKKKKK............',
-        '...........KGGGGLLLLLLLLLK........KKKKKKKKKKKKK............',
-        '..........KGGGGGGGGLLLLLGK........KKKKKKKKKKKKKK...........',
-        '.........KGGGGGGGGGGGGGGK.........KKKKKKKKKKKKKK...........',
-        '........KGGGGGGGGGGGGGGGK.........KKKKKKKKKKKDD...KKKKK....',
-        '........KGGGGGGGGGGGGGGK..........KKKKKKKKKDDKKKKKKKKKKK...',
-        '.......KGGGGGGGGGGGGGGK...........KKDDDDDDDKKKKKKKKKKKKKK..',
-        '......KGGGGGGGGGGGGGGGK.............KKKKKKKKKKKKKKKKKKKKKK.',
-        '.......KGGGGGGGGGGGGGK..............KKKKKKKKKKKKKKKKKKKKKK.',
-        '.......KGGGGGGGGGGGGK...............KKKKKKKKKKKKKKKKKKKKKK.',
-        '........KKKKKKKGGGGK................KKKKKKK....KKKKKKKKKKK.',
-        '.......KKDDKKKKKGGGK.......................................',
-        '......KKDKKKKKKKKKK........................................',
-        '.....KKKKKKKKKKKKK.........................................',
-        '.....KKKKKKKKKKKKK.........................................',
-        '.....KKKKKKKKKKKKK.........................................'
-    ];
-    const CLOWN_PAL = {
-        K: 0x000000, W: 0xffffff, G: 0x8d8d8d, L: 0xc9c9c9, D: 0x4a4a4a, P: 0xff918b, R: 0xf74132,
-        S: 0xe4eaee, s: 0x8c98a0, B: 0xa8101e
+    // Personajes originales dibujados sobre una cuadrícula de píxeles con rectángulos, elipses, polígonos y líneas;
+    // el contorno negro se agrega solo. Devuelve filas + paleta en el mismo formato que usa pixelMap.
+    const pixelGrid = (w, h, draw) => {
+        const grid = Array.from({ length: h }, () => Array(w).fill(null));
+        const P = {
+            px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < w && y >= 0 && y < h) grid[y][x] = c; },
+            rect(x, y, rw, rh, c) { for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) P.px(x + i, y + j, c); },
+            ellipse(cx, cy, rx, ry, c) {
+                for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+                    const dx = (x - cx) / rx, dy = (y - cy) / ry;
+                    if (dx * dx + dy * dy <= 1) P.px(x, y, c);
+                }
+            },
+            poly(pts, c) {
+                const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+                for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) {
+                    let inside = false;
+                    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                        const [xi, yi] = pts[i], [xj, yj] = pts[j];
+                        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                    }
+                    if (inside) P.px(x, y, c);
+                }
+            },
+            line(x0, y0, x1, y1, c, t = 1) {
+                const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+                for (let i = 0; i <= n; i++) P.rect(Math.round(x0 + (x1 - x0) * i / n - (t - 1) / 2), Math.round(y0 + (y1 - y0) * i / n - (t - 1) / 2), t, t, c);
+            }
+        };
+        draw(P);
+        const out = grid.map(r => r.slice());
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (grid[y][x] !== null) continue;
+            if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => grid[y + dy] && grid[y + dy][x + dx] != null)) out[y][x] = 0x000000;
+        }
+        const pal = [];
+        const rows = out.map(r => r.map(c => {
+            if (c === null) return '.';
+            let i = pal.indexOf(c);
+            if (i < 0) { pal.push(c); i = pal.length - 1; }
+            return PAL_KEYS[i];
+        }).join(''));
+        return { rows, pal };
     };
-    pixelMap('clown', CLOWN_MAP, CLOWN_PAL);
+
+    // Sprites convertidos desde las imágenes del autor del juego: se dibujan a la altura de los demás personajes (170 px),
+    // con los pies abajo; extra(g, s, top) dibuja encima usando la escala y el borde superior del dibujo.
+    const fitSprite = (key, map, pal, extra) => {
+        const s = 166 / map.length, w = Math.ceil(map[0].length * s), top = 166 - map.length * s;
+        mk(key, w, 170, g => {
+            g.fillStyle(0x000000, 0.35); g.fillEllipse(w / 2 + 1, 166, 80, 10);
+            map.forEach((row, y) => [...row].forEach((ch, x) => {
+                if (ch === '.') return;
+                const x0 = Math.round(x * s), y0 = Math.round(top + y * s);
+                g.fillStyle(pal[PAL_KEYS.indexOf(ch)]);
+                g.fillRect(x0, y0, Math.round((x + 1) * s) - x0, Math.round(top + (y + 1) * s) - y0);
+            }));
+            if (extra) extra(g, s, top);
+        });
+    };
+    // Asesino del caso 1: "el Sargento", un policía corrupto que rondaba la Universidad Central.
+    // Sprite del autor del juego (80x142 píxeles): uniforme azul, gorra con placa dorada, lentes oscuros y el cuchillo ensangrentado
+    // que le regaló su papá de niño, antes de abandonarlo.
+    const COP_MAP = [
+        '......................................AAAAA.....................................',
+        '...................................AAAHBDDDHAA..................................',
+        '................................AAAAJDVBJJBDDBAA................................',
+        '............................AAAAAHCJBDBBHANJDDBAAAA.............................',
+        '..........................AAAANABDDBBBAAAiAACJDDAAAF............................',
+        '.......................HAAAFVDVVDBBBB...ZQaAHHJBBBBAAA..........................',
+        '.......................AAABVDBBBBBBBBAbcdefeeAJBBVVVDAA.........................',
+        '....................AAABDDBBBBBBBJCCJHgeaaQddHCCCBBBVVCA........................',
+        '...................ADDBBBBBCCCCCCCCCCHgaaQQhbACCCCCCCCCA........................',
+        '...................ABJCCCCCCCCCNNNNFNFiQQQQhjFNCCCCCCAA.........................',
+        '...................AJCCCCCCCCNCNFCJNNFAQeQecHNJNCCCNAA..........................',
+        '....................ACCCNNFFFNNCCCJJJJCAkgZHCJJCFFHA............................',
+        '....................FAAHHFNCCCCCJJJJJJJNAHACJJJCCCA.............................',
+        '.....................HANNHlFFFHHHHHHHHHHHHHHHHHAHHH.............................',
+        '.....................HANAFAEFHFHFFFFAHHHHGHKHHHHHAA.............................',
+        '......................AAAAAHFFFEEFEIGGKKKKKKKKKIEFFA............................',
+        '.......................H.IGLAAFFEIIGKKKKKKrKrrKKrrKGAA..........................',
+        '......................AA.KKKKKHAAAHAAHAAAAAAAAAAAAHAF...........................',
+        '.....................KAKKKKKKKxrKqKrrKLL2t.KrqGKGtHF............................',
+        '....................AKAKKAAAAAAA6AAAAAAAAA6AAAAAAuAF............................',
+        '....................AKKK4LLLLLA6AAAAAATTA6AAAA.A4LHA............................',
+        '....................AKKK2mLLLMAAAAAAAATtAAAAAAAAzLAA............................',
+        '....................KAKKuuLLRTAAAAAAAAMtAAAAAAAAziiF............................',
+        '.....................AiwkLLLLMTTLwRRLMMwkMMSRRRwzHH.............................',
+        '......................AtkkLLLTTTTTTTMTTttMMMMMMMzAA.............................',
+        '.......................AowLLLMMTTTTMMTptLtMMMMMMzAH.............................',
+        '........................AALLLLuTTuTTMTTooiTMMTMMAH..............................',
+        '........................AAvLLLvTTTTTTTTTTTTTTTMMHH..............................',
+        '..........................ALLLRTTTTTRRRRRRTTTTMMH...............................',
+        '..........................FALLLLTMTuMMmMMMMTMTzA................................',
+        '...........................FAtLLvTuTHiuRTRHMToAF................................',
+        '............................FtovvMTTTMuuTvvTMAH.................................',
+        '...........................FFAHARLvuMTMwRkuuHA..................................',
+        '.......................AAAAFAFNkAAtvMT7uvupHCNAAAA..............................',
+        '......................AAAAAHHCJARLiAHAA.AAADBAHAAAAAF...........................',
+        '.....................AAKKKKAACJHtRmAHiAHHADBBACCHHHAAAA.........................',
+        '...................AHAGFFFrAAJDJBARLkHNJJDDDNNNCBBDCAHAA........................',
+        '.................AAACHKGEKKAFVDDUDAHAVVDDVVADBBBCCCBDDBNAA......................',
+        '.................AHBCAGFEIKHFCDUUHFEIHVVVUEBDDDDDVVVCCCVVAA.....................',
+        '................FAFBBAGIIEKAFHDUAEEEEAAVVBHVDDDDDVVVDDCDUCA.....................',
+        '................AHCJBAEEEIEAJABHFEEEEAAUVABDDDDDDDDVDCDDUAA.....................',
+        '................AJDCBDHFAAHFBJHNJAFFFHJHHDBBBBDDVDDDJDDDUUA.....................',
+        '................ANBCDDAIACVDDDDDDAHFABDBDVHAAAAHBDDJBDDDVVUA....................',
+        '...............AJBBCDDAEAVDDDDDDDAFEFDDDDNagccQeHDVCDDDDDUUA....................',
+        '...............ACBDCBDAIHVDDDDDDDHEEFBDDDAgccbQfHDDCDDDDDVUA....................',
+        '...............ABBDCJDNqHDDDDDDDDAEEEBDDDAjaaQchHVVCDDDDDDUHA...................',
+        '..............HABBBNFVHKNDDDDDDDAEEEEADDDNjaaQcaHVBCDDDDDDUUAA..................',
+        '.............AAJBBBCHFIABDDDDDDDAEEEFADDDDAgbQQbBDCNDDDDDDDUA...................',
+        '.............AACBBBCAFEEBDBDDDDVAEEEEAVDDVJAbebHVDCNDDDDDDDUHA..................',
+        '.............AABBBBCAAAHCCNNCBDDAEEEEAVDBJCHHAANCCCHBDDDDDDDVAF.................',
+        '.............AABBCCCACVDVVDVUFVDAEEEEHDVCUVVVDVDVJJACDDDDDDDUAA.................',
+        '............AANDBJCCAUVDJDDVUNVBAEEEEADVCVVVVJVVVCJACJDDDDDDUUA.................',
+        '............AABBBJCCANDDBVBBDFVAAEEEEFJDJBBVVJVVDHCACJDDDDDDUHA.................',
+        '............AHBBBCCCAHNJBBCBJCVAFEEEEFAVVFCJDVVNCFJANCCDDDDDDVHA................',
+        '............AJBBBJCCANDJVDVDCCVAEEEEEFNDCCVBCBCBVFCCACCDDDDDDVUA................',
+        '............AHBBBJCCAHDVDDDDVCVAEEEEEEAVVJVDDDDDDFCJANCDDDDDDUDA................',
+        '...........ACBBBBCCCANVDDDDVVNVAEEEEEFAVVCDDDDDDDFJJANCCDDDDDDUCH...............',
+        '...........ABBBBBCCCANDDDDDDVCVAEEEEEEADBCDVDDDDDFJAAAJCDDDDDDDUA...............',
+        '...........ABBBBCCCCAAJDDDDDDJVAEEEEEEAVDCVDDDDDBFCA.AACBDDDDDDVA...............',
+        '...........ADBBBCCCCHAHDDDDCFBDAEEEEEEADVNVDDDDVNFJA..ACDDDDBBDVGA..............',
+        '..........ACBDBBCCCCAAAHHNHJBDVAEEEEEEADDDNNNNHHNJJA..ACBBDJCNCDUAA.............',
+        '..........ABBBBBBCCAA.ABVDDVDDBAEEEEEEADDVJBJBBBBJJA..AFJJCCBDDDUHA.............',
+        '.........HADCNNCCCCA..AVDDDDDDCAEEEEEEAVDDDDVDDDCJJA...ACCJVDBDBVCNA............',
+        '..........HBCCJCCCCA..ADDDDDDDDAEEEEEEAVDDDDDDDDJCNA...ACCCDDBDDVUVA............',
+        '........AHCBBBBNCCCA..AJDDDDDDDAEEEEEEADDDDDDDDDCJCA...ACCDBDDBDDUDA............',
+        '........AABBBBBBCCCA..AJBJDDDDDDAEEEEADDDDDDDDDDCCJA...ACCCBDDBDJJAA............',
+        '........AABBBBBCCNA...AJJJDDDDDVDAEEHDDDDDVVDDDJCCCA...ANJCBDNCCNNCHA...........',
+        '.......AAABDCBDCCCA..AAJJCVJDDDDDAAFHDDDDVJDAAAAAAAAHAAANCCDDBCNCNJDA...........',
+        '.......ACBBNNCCCCCA.AAAAAHJJBBVDDBHCBDDDDDJAHrrKGHGrKAAAANCNCNBDDUUUA...........',
+        '.......ACBBBBCNFCNAAAAAAAAJJCJNAAAHAAAAJJJCAFEGGKAHGGKA.AANJDDDDDDDUA...........',
+        '.......ACBBBBBBCNHAAGGrKAHAAAHAFWXXYXYHHAAAAHEGFGAHGFrA.AAJVDDDDDDUUA...........',
+        '.......ABBBBBJCCCAAGIGGKHFAIIIAEWOOWWYHEEIEHAFFEIAFIrFA.ACCJDDDDDDDUAA..........',
+        '.......ABBBBBJCCCAAGGGGGHEAIIIA7YOOOOYHIIGEAAFFKEAFEGFA.HHCJDDDDDDDUJA..........',
+        '.......AABBDDCCCHAAGGEGIAIAIIIAOOOOOOWHGIGEAAEGFGAHIFEA..AACDBDBDDDAAA..........',
+        '........AAAHCCCCAFAAGKGHEIFEEEHEPPPPPOHEEEFAFEKGGAHIIIA..AACDDBJAHAA............',
+        '........HpkwAAHAAEFAHHFIEEAAAAHAAAHAHAAAHAAAAEGIGAFIGGA...HJHAAAwkt2A...........',
+        '......AHLSvRHHAAAEEAHEHKEEAFEHNHAAAAAACFNNNHAEIGGAFGIGA...ACAHHAwRLLA.A.........',
+        '.....AHmvTuvLwtAFFEAIIIKEEACCCCCFCCNNCCCCCCHAAHAAAAAAAA....ALLRLTMTTkHA.........',
+        '.....AAtuuuTvRwAFFFAGGIGFEHCBBBCNBCNCBBBBBCCAAAAHNNHAA.....ALRRLMTTMuAHH........',
+        '.....AHuSwuR4AHHHFFAIGGIAAJBBBBBNBBNJBBBBBBCCCCCCNCCAA.....AvRTTMTTMTH..........',
+        '.....AkutHTAit2LAFFAFAFHAHBBBBBBNBBCJBBBBBBBBJJJCCCCAA....AtSMMTMTMMTTAA........',
+        '.....AAvkHTmHtkwAEFAAAAHJCBBBBBBHBBCJBBBBBBBBBBBCCCCAA....AtLMTTMMMMTMAA........',
+        '.....AASAHMTmiv4AFFAFNNCBBBBBBJBJCBNCBBBBBBBBBBBBBCCCAH...AkTMMMMTMMMT..........',
+        '......FHSHHiwmLAFFFACBBBBBBBBBBCCFCNNCBBBBCBBBBBBJCCCAA...A2MRRHHvSMMS..........',
+        '........ALLRAAAFFFANBBBBBBBBCCNNNNFNHCCCCCBBBBBBBBCCCAAA...ASAAKGA4LSH..........',
+        '.........SSLAAHFFFACBBBBBBBBCJNNNNAAAFNCCCBBBBBBBBCCCCAA...AuiHGGApSuH..........',
+        '.........AAA...FFAABBBBBBBBBBBBCCCFAAACBBBBBBBBBBBBCCCAA....HHHGGAHHA...........',
+        '................FAABBBBBBBBBBBCCCCAFFACCCBBBBBBBBBBCCCAA......AAHAKqA...........',
+        '................HANBBBBBBBBBBBCCCAAF..ACCCBBBBBBBBBCCCCAA...AHHKrI7WH...........',
+        '................AHCBBBBBBBBBJCCCCAA...ANCCBBBBBBBBBJCCCAA...AAFHrK7YAA..........',
+        '................ABBBBBBBBBBBJCCCCA....AACCBBBBBBBBBBCCCAA.....APPPPOX5H.........',
+        '...............FABBBBBBBBBBBCCCCCA.....AACBBBBBBBBBBCCCAA.....FAWWWWWyAA........',
+        '...............AABBBBBBBBBBCCCCCA......AACCBBBBBBBBBJCCFAA.....HYWPWWXAA........',
+        '...............AABBBBBBBBBBCCCCNA......AACCBBBBBBBBBBCCCAA.....AYY7WWXXA........',
+        '...............ABBBBBBBBBBBCCCCAA.......AACBBBBBBBBBBJCCAA......AYWWWWWyA.......',
+        '...............ABBBBBBBBBBBCCCFAH........AJCCBBBBBBBBBCCCA......A5YnWWWyH.......',
+        '..............HABBBBBBBBBBCCCCAA.........AJCJBBBBBBBBCCCCA......HHWPWWXXyA......',
+        '.............AAABBBBBBBBBBCCCCA...........ACCBBBBBBBBBCCJHA.....AAOOOWWXKA......',
+        '.............AACBBBBBBBBBBCCCCA...........AJCBBBBBBBBBBCCCA.....FAOYnWWWy.......',
+        '.............AABBBBBBBBBBBCCCHA...........ANCCBBBBBBBBBCCCA.......AWPWWWXyH.....',
+        '.............AABBBBBBBBBBBCCCAA...........AACCBBBBBBBBBCCCA.......AYW7PWXyH.....',
+        '.............AABBBBBBBBBBCCCAA............FANCBBBBBBBBBCCCAH......AHWnn7YyA.....',
+        '............FAABBBBBBBBBCCCCAA.............AACCBBBBBBBBJCCAA.......AW7n3WXA.....',
+        '............AACBBBBBBBBBCCCCA..............AACCBBBBBBBBBCCHA.......AH7nnWXAH....',
+        '............AACBBBBBBBBBCCCCAA.............AACCBBBBBBBBBCCCAA.......HWWnnWXH....',
+        '............AABBBBBBBBBBCCCA...............FAACBBBBBBBBBCCCHA.......AFO3n3XHA...',
+        '............ANBBBBBBBBBCCCCA.................ACCBBBBBBBBBCCHAA......FF7nn3XKA...',
+        '............AABBBBBBBBBCCCCA................AACCBBBBBBBBBBCCAA.......AA7nnOXAA..',
+        '...........AABBBBBBBBBJCCCNA................AANCCJBBBBBBBJCCAA.........A3n3X....',
+        '...........ACBBBBBBBBJCCCNA...................ACCCBBBBBBBBJCAA..........H3nsPWF.',
+        '...........ABBBBBBBBBJCCCCA...................ACCCBBBBBBBBBCHAA.........HAssPXA.',
+        '...........ABBBBBBBBBJCCCCA...................ANCBBBBBBBBBBCCFA...........Aw7PA.',
+        '...........ABBBBBBBBCCCCCNA....................ACCCBBBBBBBBCCHA............Ai3WA',
+        '..........AABBBBBBBBCCCCNAA....................ACCCBBBBBBBBCCAA.............HAAA',
+        '..........AFBBBBBBBBCCCCNA.....................ACCCBBBBBBBBJCNAA.............HH.',
+        '..........ACBBBBBBBBCCCCAA.....................ACCCBBBCBBBBBCCFA................',
+        '..........ACBBBBBBBBCCCCAA......................ACCBBBBCBBBBCCNA................',
+        '..........ABBBBBBBBBBJCCAA......................AFCCBBDBCCCBCCCA................',
+        '.........AHBBBBBBBBBBBCCAA......................AACCCBJBBBJBCCCA................',
+        '.........ACBBBBBBBBBBBCCA.......................AACCCCCBBBBBBCCAA...............',
+        '........FACCBBBCCCNNCCCAH........................FACCCCCJBBBJCCCA...............',
+        '........AHBBCNNNNCCDBCCA..........................ACCCCCNNNNCBBBCA..............',
+        '........ABBBBBNNNNBBCCCA..........................ACCCCCBNBCBBBJCA..............',
+        '........ABBBBBBBBBBBCCCA..........................ACCCBBBBBBBBBCCA..............',
+        '.......FACCBBBBBCCNNNNNA..........................AHCNCCBBBBBCCFFA..............',
+        '.......ACBBBBBBBBBBCCCCA...........................ACCCBBBBBBBBBJCA.............',
+        '.......ACJJBBBBBBBBCCCNA...........................ACCBBBBBBBBBBCCA.............',
+        '.......AFFAAHFNJBBBBCCCA...........................ACBBBBBBCCNCCCNA.............',
+        '........AHHFHAAAAAFCCCCA...........................ACCCCNCAAAAAAAAA.............',
+        '.......AAEIIIGGHFEAAAHAA...........................AANAAAAAHGGIIFA..............',
+        '.......AHFEIEEIHFFAAAAA............................AAAAAAAAEIEEEGAA.............',
+        '.......AEIIIEFHIFFFFFAA............................FAAFFFFEFIIIGGGAF............',
+        '..FAAAAHHAHHHFIIFFFEEAA.............................AAFFFEIFFAAAAAAAA...........',
+        '..AAGKKKKKKEEFFFFFFEEHA.............................AAFFFFFIHFEIGGGGIAA.........',
+        '..AEIIKKEEGEEFFFFFFFEAA.............................AAFFFFFEIFEGGGGGEFAA........',
+        '..AEEIEEEEEEEFFFFFFFFAA.............................AAFFFFFFEEIKKKGKGGIA........',
+        '.AAEEEEEEEEFFFFFHHHHHHA.............................AAHHFFHEEEIIEEEEEEEA........',
+        '.AFFHHHHHHHHHHHFEEEIIIA.............................AIIEFHHFFFEEEEEFEFFAH.......',
+        'AAEGGGGGGGKIEEEEEAEIIIA.............................AIEIFEEFFHHHGHHHHGHEA.......',
+        'AAIIGGGGGGGIEEEAAAAAAAH.............................AAEEAAEEEEGGGGGGGGGGA.......',
+        '..AAAAAAAAAAAAAA.....................................AAAAAAEEEGGGGGGGIEEA.......',
+        '..........................................................AAAAAAAAAAAAAAA.......'
+    ];
+    const COP_PAL = [
+        0x010000, 0x1b1f30, 0x11131e, 0x1e2436, 0x131212, 0x0d0c0c, 0x1d1c1c, 0x060505,
+        0x181717, 0x151825, 0x222121, 0x805330, 0xae764b, 0x0c0e15, 0x706f6f, 0x696463,
+        0x9c7f3e, 0x764c2c, 0x96633b, 0xa77147, 0x272f44, 0x21283b, 0x7a7a7e, 0x9c9da0,
+        0x8a8a8c, 0x634b1f, 0x957737, 0x896b32, 0xb69750, 0xc8aa62, 0xa88a46, 0xcfb269,
+        0x795d27, 0xc0a157, 0x150c06, 0x6c5122, 0x5f3b20, 0x524637, 0x24180e, 0x650b13,
+        0x301e12, 0x482f1b, 0x353433, 0x272625, 0x5e2328, 0x674024, 0x9e6a43, 0x8a5b38,
+        0x6f4428, 0x372e22, 0xbeb9b1, 0xc48f64, 0x957859, 0xa8896c, 0x54351e, 0x6f141b,
+        0x3f2714, 0x434142, 0x3e3b3a, 0x695350
+    ];
+    fitSprite('cop', COP_MAP, COP_PAL);
+
+    // El periodista sin nombre en su escritorio (según el diseño del autor del juego): una silueta negra con
+    // lentes, traje y corbata, las manos cruzadas sobre el escritorio, un micrófono y la bandera de Ecuador.
+    // Es una escena completa (128x128 píxeles); 'reporter' es el recorte de su cabeza para los diálogos.
+    const NEWSDESK = pixelGrid(128, 128, P => {
+        const BG = 0x1d1917, RIM = 0x4e423b, SIL = 0x060505, DK = 0x161211;
+        P.rect(0, 0, 128, 128, BG);
+        for (let i = 0; i < 6; i++) { P.rect(0, i, 128, 1, DK); P.rect(i, 0, 1, 128, DK); P.rect(127 - i, 0, 1, 128, DK); }
+        // Silueta: primero el borde tenue, luego el negro un píxel más adentro
+        const body = (c, g) => {
+            P.ellipse(68, 37, 14 + g, 14 + g, c);                                   // pelo
+            [[56, 26], [62, 22], [70, 21], [78, 25], [82, 31], [54, 33]].forEach(([x, y]) => P.ellipse(x, y, 4 + g, 4 + g, c));
+            P.ellipse(68, 46, 11 + g, 13 + g, c);                                   // cara
+            P.rect(62 - g, 55, 12 + 2 * g, 8, c);                                   // cuello
+            P.poly([[44 - g, 61 - g], [92 + g, 61 - g], [99 + g, 70], [100 + g, 88], [36 - g, 88], [37 - g, 70]], c);   // hombros y torso
+        };
+        body(RIM, 1); body(SIL, 0);
+        // Corbata, solapas y brazos cruzados (líneas apenas visibles)
+        P.line(68, 60, 68, 80, 0x1c1817); P.line(66, 62, 70, 62, 0x1c1817);
+        P.line(60, 61, 66, 72, 0x1a1615); P.line(76, 61, 70, 72, 0x1a1615);
+        P.line(48, 80, 66, 84, RIM); P.line(88, 80, 70, 84, RIM); P.line(62, 84, 74, 84, RIM);
+        // Lentes rectangulares
+        const G = 0xd8d0c8;
+        [[57, 42], [70, 42]].forEach(([x, y]) => { P.rect(x, y, 9, 1, G); P.rect(x, y + 5, 9, 1, G); P.rect(x, y, 1, 6, G); P.rect(x + 8, y, 1, 6, G); });
+        P.rect(66, 43, 4, 1, G); P.rect(54, 43, 3, 1, G); P.rect(79, 43, 3, 1, G);
+        // Escritorio de madera con paneles
+        P.rect(4, 86, 120, 3, 0x6e4e36); P.rect(4, 89, 120, 8, 0x553a26); P.rect(4, 96, 120, 1, 0x2a1a10);
+        P.rect(8, 97, 112, 31, 0x3a2618);
+        [[12, 101, 26, 24], [44, 101, 40, 24], [90, 101, 26, 24]].forEach(([x, y, w, h]) => {
+            P.rect(x, y, w, 1, 0x2a1a10); P.rect(x, y + h - 1, w, 1, 0x2a1a10); P.rect(x, y, 1, h, 0x2a1a10); P.rect(x + w - 1, y, 1, h, 0x2a1a10);
+            P.rect(x + 1, y + 1, w - 2, 1, 0x4a3220);
+        });
+        // Papel sobre el escritorio
+        P.poly([[50, 87], [74, 87], [72, 93], [48, 93]], 0xd8c8a8);
+        [88, 90].forEach(y => P.rect(53, y, 17, 1, 0x8a7a68)); P.rect(52, 92, 12, 1, 0x8a7a68);
+        // Micrófono de mesa
+        P.ellipse(33, 88, 6, 1.6, 0x141210); P.rect(33, 74, 1, 14, 0x141210);
+        P.line(30, 75, 38, 66, 0x2e2a28, 3); P.px(39, 65, 0x3e3a38);
+        P.line(33, 78, 29, 82, 0x141210); P.line(29, 82, 30, 87, 0x141210);
+        // Bandera de Ecuador en su asta de bronce
+        P.rect(108, 50, 1, 38, 0x8a6a3a); P.ellipse(108, 49, 1.5, 1.5, 0xb8904a); P.ellipse(108, 89, 5, 1.6, 0x8a6a3a); P.rect(106, 87, 5, 1, 0xb8904a);
+        for (let t = 0; t <= 14; t++) {
+            const x = 109 + t, top = Math.round(54 + t * 0.45 + Math.sin(t / 3) * 1.2);
+            P.rect(x, top, 1, 9, 0xf2c81a); P.rect(x, top + 9, 1, 5, 0x1f3f9a); P.rect(x, top + 14, 1, 5, 0xc8102e);
+        }
+        P.ellipse(116, 64, 2.5, 3, 0x3a5a2a); P.px(116, 62, 0x6ab0d8); P.px(115, 65, 0x8a6a3a); P.px(117, 65, 0xc8a040); P.px(116, 60, 0x2a2a2a);
+    });
+    const drawGrid = (key, grid, x0, y0, w, h, s) => mk(key, w * s, h * s, g => {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const ch = grid.rows[y0 + y][x0 + x];
+            if (ch === '.') continue;
+            g.fillStyle(grid.pal[PAL_KEYS.indexOf(ch)]); g.fillRect(x * s, y * s, s, s);
+        }
+    });
+    drawGrid('newsDesk', NEWSDESK, 0, 0, 128, 128, 2);
+    drawGrid('reporter', NEWSDESK, 46, 16, 44, 50, 2);
+
+    // Utilería de la presentación: la pila de carpetas archivadas y el sello "NO PUBLICAR"
+    {
+        const t = scene.textures.createCanvas('csFolders', 96, 80), c = t.getContext();
+        c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(48, 74, 44, 6, 0, 0, 7); c.fill();
+        for (let i = 0; i < 6; i++) {
+            const y = 66 - i * 10, x = 8 + ((i * 7) % 9);
+            c.fillStyle = i % 2 ? '#d8b86a' : '#c8a85a'; c.fillRect(x, y, 76, 9);
+            c.strokeStyle = '#140a0c'; c.lineWidth = 1.5; c.strokeRect(x, y, 76, 9);
+            c.fillStyle = '#f4f0e4'; c.fillRect(x + 4, y - 2, 30, 2);
+        }
+        c.save(); c.translate(52, 22); c.rotate(-0.12);
+        c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.strokeRect(-30, -9, 60, 18);
+        c.fillStyle = '#c8102e'; c.font = 'bold 11px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('NO PUBLICAR', 0, 4);
+        c.restore(); t.refresh();
+    }
+    {
+        const t = scene.textures.createCanvas('csStamp', 260, 90), c = t.getContext();
+        c.translate(130, 45); c.rotate(-0.1);
+        c.strokeStyle = '#c8102e'; c.lineWidth = 6; c.strokeRect(-118, -34, 236, 68);
+        c.lineWidth = 2; c.strokeRect(-110, -27, 220, 54);
+        c.fillStyle = '#c8102e'; c.font = 'bold 40px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('NO PUBLICAR', 0, 15);
+        t.refresh();
+    }
+    // Asesino del caso 2: Don Efraín, el hombre del río. Sprite original del autor del juego, convertido a su cuadrícula
+    // de píxeles nativa (79x143) y dibujado a la misma altura que el resto de personajes (texturas de 170 px).
+    const EFRAIN_MAP = [
+        '............................A.AAA..A.....K.A...................................',
+        '...........................AKAAAAAAA....AKAAA..................................',
+        '..........................APHGdHHHHPAAAAPGHHGA.................................',
+        '..........................AKGTHGTTHHPPGHGPHHHTA................................',
+        '..........................AKGTGOdTHHPPPHHGHHHTA................................',
+        '.........................AA.GTHdddHHHHHHHHHHHTA................................',
+        '.........................AGGGTHdddHHHHHHHHHHHTAA...............................',
+        '.........................AGGTTHdddHHHHHHHHHHHHHA...............................',
+        '.........................AGHTTGdddHHHHHHHHHHHHHA...............................',
+        '........................AAGHHHGvddHHHHHHHHHHHHTA...............................',
+        '........................AGGMcMMMMMMMMMMMMMMMMMHHA..............................',
+        '........................AccMcMGGGGGMMGMGPPGGMMccA..............................',
+        '...................AAAAAAPPPOOGGGGGGGGGGGGGGGGGGAAAAAAA........................',
+        '.................AAKPPPPGOGGGGGGGGGGGGGGGGGGGGGHGOOGHHHAA......................',
+        '................AKPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGOGGPA.....................',
+        '................AGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGOOOOGA.....................',
+        '...............AKMGGOPPPAAKMMPPPGGGGGGGGGGGPPPPPPPPPPGAAA......................',
+        '................cAAAAAKAYYmMPKGGPPPPPPPPPPPOGGGOKAAAAA.........................',
+        '......................AAOOhQlhPYOYYHTTTdTOGO..OOQKcc...........................',
+        '......................AAOOQQQYoEYYYA.Omvd.....EESAB............................',
+        '.....................AhQ.P3QQdFAnooonHlllFonnooYcmA............................',
+        '....................AGGT3TQQQlMKKKKcAP1NNKKMKKKA13A............................',
+        '...................AKQvHhQQQQl3pqrsAh34NNTUxqrKm13A............................',
+        '...................AK3ThT3QQQNhqrrKKQ44mlUqqrrKxuQA............................',
+        '....................AAmv1QQ3NNNQ33QlNN4vQU13l33xxK.............................',
+        '.....................AGddQQQlNN4NNNNNN4mvUZNN44uxA.............................',
+        '......................AhTQ33NNNNNNNNNN1mmUUUUUUuxA.............................',
+        '......................cAmQQQ344NNNN4NlmhhUUUUUUxxA.............................',
+        '........................KQQ33QNNZZNZeonGKeUUUUUxK..............................',
+        '.........................A3QQQNZEynnneeeeezno0U1A..............................',
+        '.........................AQQQQ4NnenWne0nenneoDUAK..............................',
+        '..........................Kv333044NAAc33K01UUUK................................',
+        '...........................KK33l4N4v3NZ44A04UK.................................',
+        '..........................AKKAAQZNW44ZQ111Z0AAA................................',
+        '......................AAAKAAAKA3Q11444h3Z4Z4AAA................................',
+        '..................AAAAKcMFFLDM7AAAQ4N00Z1.KADLMAAAAAAAA........................',
+        '................AAKOFFFOMDLLWIfhmhKKKAKKAAWLLLMWLLLLWLLAA......................',
+        '...............AFFFDDFIDIPWLWDRMZZ3hTHffWWLLLFcIFFFIDDDLWA.....................',
+        '...............AFFFDFFDDIcLWWWPMNZ1hHHRfWWLLLIMFFFFFIDDWWA.....................',
+        '..............AFFFDFFDDIIPFWLWFRvmZdM7WWLLWLIMDDDDDDDFDDWyA....................',
+        '..............AFFIFFDDIIDDPLLLFVMllRV7OWLLDOcDDDDDDDDDFDLWA....................',
+        '..............AFFLFFDDDDDDF.LLP77fGV7HLWWFFPDDDDDDDDDDIDDDLA...................',
+        '..............AFFDFIIIDLDIIPWLPRXRfV7WLLWIcMDDDDDDDDDDIDDDLA...................',
+        '.............KAFFDFDIDDWDDDMFLOXVfXVOIWLLMDDDDDDDDDDDDDODDWA...................',
+        '.............AFFDFODDDLWDDDDcLOXVfXTILWW.IDDDDDDDDDDDDDFDDWA...................',
+        '.............AFFLFMODDWWDDDDOFFVRf7TLLWFODDDDDDDDDDDDDDDFDWcc..................',
+        '.............AFFDIAODDWWDDDDDPFVRR7fLWLMFDDDDDDDDDDDDDDDFDWLA..................',
+        '.............AFLFFAcDDWWDDDDDMFVM7XRDLLMDDDDDDDDDDDDDDDDFDDWA..................',
+        '.............AFLFFADDDLWDDDDDcI7RXXRLFMDDDDDDDDDDIDDDDDDDFDWA..................',
+        '............AOFLFFA.IDLDDDDDDMRRRRffGPRDDDDDDDDDDOODDDDDDFDLLA.................',
+        '............AFFLIFAIDDWDDDDDDMRRfRRVVfRDDDDDDDDDDOKDDDDDDDFLWK.................',
+        '............AFFWIOAIDLLDDDDDPfVRVVRXV77DDDDDDDDDDOKDDDDDDDFLLA.................',
+        '............KFFLIOA.DDDDDDDDDfXfXVRXV7RDDDDDDDDDDOAOFDDDDDFDLWA................',
+        '...........AAFLIIOA.IWWDDDDDffVRXXRXXMfDDDDDDDDDDOAOIDDDDDDIDWA................',
+        '..........AAAFLIIOA.DWLIDDDDDRXRXVRRXVfDDDDDDDDDDOKFFDDDDDDFDWK................',
+        '..........KAFFLIIOA.DWDIIDDDIfRRRfRRRffDDDDDDDDDDOOAKFDDDDDFDLI................',
+        '..........KKFFIIOOA.IWIIDDDDM7RXXXfXXVfDDDDDDDDDDFFKAODDDDDFFDLA...............',
+        '..........AAFFDIOFA.IWDDDDDDP7fXXVRXVffDDDDDDDDDDOOOPFFDDDDDIDWA...............',
+        '..........AAFFLIOOK.IWDDIDDDM7fXXXRXV7fDDDDDDDDDDOFFAAODDDDDIDWK...............',
+        '.........AKPFFLIOOADDWDDIIDDM7RXXXRXV7IDDDDDDDDDDFFFAAODDDDDFDWLA..............',
+        '.........AAFFLIIOAFIDWIIIDDFMRRRRfffRffDDDDDDDDDDFFOAKFDDDDDIFDWAA.............',
+        '.........AAFFLIFOAIIIWHHDDDFVVf7VRVX7fIDDDDDDDDDDFFFAAPDDDDDDIDLAA.............',
+        '.........AKFIDIOFAIIILH7DDDFfVfXXRXXVffDDDDDDDDDDFFFAAMIDDDDDDDWKA.............',
+        '........AccFLIIOFAIIDWDDIIIGfVfXVRXXVffDDDDDDDDDDFFFAAAODDDDDDFDWW.............',
+        '........AFFFDIIFKIFDWDDIIIDRfVRXVRXX7RfD7DDDDDDDDDFFAKAFFDDDDDFDLWA............',
+        '........AOFFLIIFAOIIWIIIIIIRfVRVfRRRR7PD7TDDDDDDDDFFA.AFFDDDDDFDLAA............',
+        '........AIFDLIIOAFIIWIIIIIIffRRfRRRRfPDDD7DDDDDDDDFFA.AFFDDDDDFDLAA............',
+        '........AOIIIIIOAFILWIIIIII77XRVXRXVfDDDDDDDDDDDDDFFFAAOIDDDDDIFWWAK...........',
+        '.......AFFLDIIFFAFIDDIIIIIP77RfVXRRRfGDDDDDDDDDDDDFFFAAOFFDDDIDFDLWA...........',
+        '.......AIFFDIIOFAOILLIIIIDP777fVXRRRfGDDDDDDDDDDDDFFFAAOFFDDDDDFDDWA...........',
+        '.......AFFLIIIOFKcDIIIIIIDMVVXRXVfXVfGDDDDDDDDDDDDFFFKKAFFDDDDDFDDIA...........',
+        '......cAFLIIIIOOFFAKPIIIIIPfRKAKAAKRfPDDDDDDDDDDDFOKA..AOFDDDDDDFDWA...........',
+        '......AOFLIIIIOOOFAKPDIDFIMRRAAAAAARfPDDFDDDDIIDDOAAA..AMFDDDDDDFDWKA..........',
+        '......AFFLIIIOOOOOAAMMMcMMMMPKgggggAMMMMMMMMMMcMMMMAA..AMFFDDDDDFFDWA..........',
+        '......AFIFIIIOOOOOAKMMMMPMPMAKgJgJJAMPMMMMMPMMMMMMPAA..AOFFDDDDDFFDDA..........',
+        '......APMMMPDOOOOAAKKAAAAAAAAKAAKAAKAAAAAAAAAAAAAAAA....AFFDDDDDIIPMA..........',
+        '......KMcMKPDOOOOAAKccAAAcAAcAAKAAABAAcAAAAAcAAAAAcAA...A.ODDIDDDDMKA..........',
+        '.......AAKKAcMPOOAAKEEbbEEEEESEYEEYEEEEEEEEEEEEEEEESA...AFOPPPPPMMAAAA.........',
+        '......Kl113AAAKAK.AKECCCCCCCCCCYCCSCCCCCCCCCCCCCEEEEA....AAAKKAAKKQAccA........',
+        '....AAmZZZZ1lQAA.ASCCCCCCCCCCCCYCCSCCCCCCCCCCCCCCEEEA.....A1lhQU4NZlKKA........',
+        '....KAvZ1ZZZA3KA.KYECCCCCCCCCCCYCCSCCCCCCCCCCCCCCEEEA.....KQhhQ4NNNlAAA........',
+        '....KKN1h1lKAAAA.AbCCCCCCCCCCCCYCCSCCCCCCCCCCCCCCEEEEA....AlQNNNNNNNAA.........',
+        '....AA1mAZmAmdhKKKCCCCCCCCCCCCCYCCSCCCCCCCCCCCCCCCEEEA...AhQNNNNNNNN4NA........',
+        '.....A1AK4NAMlTKAKCCCCCCCCCCCCEYSSSEbCCCCCCCCCCCCCEEEA...Ah1NNNNNNNNNAA........',
+        '.....KZAAUZTMlGAAcCCCCCCCCCCCCEYEESSbCCCCCCCCCCCCCEEEA...AmZNN4NNNN4NNA........',
+        '.....cKlKKAmK3K.AbCCCCCCCCCCCCEEBBYSEECCCCCCCCCCCCEEEKK..AhZ13KKP1NNHd.........',
+        '.......KhZlGAK..AbCCCCCCCCCCCCEEEAKAEEECCCCCCCCCCCEEEEA...KZHKFFPKllKA.........',
+        '.......vAAAA....KCCCCCCCCCCCEEEESA..AKEbCCCCCCCCCCCEEEA...KKKOGFAK.............',
+        '.......3AAA....AACCCCCCCCCCCEEEESAA.AKEECCCCCCCCCCCEEEA...AKAAFFAA.K...........',
+        '.......KK3A....AbCCCCCCCCCCCEEEbAK..AcBECCCCCCCCCCCEEEA....AAAKAbaajK..........',
+        '.......TKK.....AECCCCCCCCCCEEEEcAA...AAEbCCCCCCCCCCEEEEAA....AJaaaJiAA.........',
+        '.......TA.....KAbCCCCCCCCCCEEEEA.....AAbECCCCCCCCCCCbEEA.....AaaaaJJggA........',
+        '......AQAK....KAbCCCCCCCCCCEEEEA.....AAEECCCCCCCCCCCEEEAA....KaaaaJJjsK........',
+        '......vK......AbCCCCCCCCCCEEEEYA......AAECCCCCCCCCCCEEEAA....AaaaJJJjgA........',
+        '......AG......AbCCCCCCCCCCEEEEA........A.ECCCCCCCCCCEEEEKA...AbJJJJJjsK........',
+        '......AT......AECCCCCCCCCCEEESA........A.ECCCCCCCCCCbSEEAA...KAJJJJJjsAA.......',
+        '.....KpK......KCCCCCCCCCCCSESSA.........AEbCCCCCCCCCCSEEKA....AaJJJJggjA.......',
+        '...A6twO.A...ACCCCCCCCCCCEEEKA..........AbEbCCCCCCCCCEEEAA....AJJJJJJgjK.......',
+        '....6wwAtA...AbFCCCCCCCCCEEEKA..........KAbCCCCCCCCCCbEEAA....AJJJJJJJyA.......',
+        '....AKtKA...KKbFGGGGGCCCCEEEAA..........cAEECCCFGGGFFCEEbA....AJJJJJJJjA.......',
+        '....AAtK....AAbGGGGGFCCCCEESAA...........AbECCCGGGGGGCEEEAA...AAJJJJJJijA......',
+        '.....KtK....AACGGGGGGCCCEEEKA............AESECCGGGGGGGCEEEA....KgJaJJJJjA......',
+        '......A.....AcbGGGGGGCCCEEEKA............AASECCGGGGGGGCEEEA....AJJaJJJJiA......',
+        '............KAbGGGGGGCCCEEEAA............cA.ECCGGGGGGGCEEEA....AaJaaaJJjA......',
+        '...........AAEGGGGGGGCCEEEBKA.............AAEbCGGGGGGGHbEEA....AKJaaJJJjA......',
+        '...........AAEGGGGGGGCCEEEAA..............AKEECoGGGGGGGCEEEA...AAJaJJJJJjK.....',
+        '...........AAEGGGGGGGCCEEEAA..............AAEECCGGGGGGGCEESA....KJaJJJJJjK.....',
+        '...........AAECGGGGGCCCEEEAA...............AAECCGGGGGGCCEEEA...KnaJJJJJJjK.....',
+        '...........AAECCCCCCCCEEEEAA................KEECCCCCCCCCEEEA...AAKJJJJJJjK.....',
+        '..........AAEECCCCCCCCbEEEAA................ASECCCCCCCCCEEEA.....KJJ25JJiK.....',
+        '..........AAEECCCCCCCCCEEEA.................ASECCCCCCCCCEEEA.....AJJkaJJiKB....',
+        '..........AAECCCCCCCCbEEEKK..................AECCCCCCCCCCEEEA....AJJ5kJJJiA....',
+        '..........AYECCCCCCCCEEEEA...................AEECCCCCCCCCEbEK....AJJJJJJJjK....',
+        '..........AAECCCCCCCCCEEEA...................AEECCCCCCCCCEEbA....AaJaaJJJjeA...',
+        '..........KEbCCCCCCCCbEEEA...................AEEbCCCCCCCCEEEA....AaJ2kJJJiAA...',
+        '.........AKEECCCCCCCCEEEEA...................AEEECCCCCCCCCEEEA...A6JaJkJJaAK...',
+        '.........AcSBBYYcbCCCEEEYA....................AEECCCCCCCCCEEEA.....gJJkkJJjAA..',
+        '.........AKSBBBBBSSCCEEEBA....................AEECCCCCCCECbbbA....AgJJkkJgiAA..',
+        '........AcBBBBBBBccBSEEEK.....................AEECbcccccccccbA....AgJJkkXgiAA..',
+        '........ABBBBBBBBBcYBcccA.....................AEEYcBBBBBBBBBcKA...AJJJakkJgAA..',
+        '........AcBBBBBBBBBSBcBBA......................AYBBBBBBBBBBBBBAK..AaJg5kkX2iAA.',
+        '........ABBBBBBBBBBBBBBBA......................AccBBBBBBBBBBSYAK..A6agkkkX2iAA.',
+        '........ABBBBBBBBBSBBBBA.......................AccBBBBBBBBBBBSAA...ASJ6kkk6jKA.',
+        '.......AKBBBBBBBBBEBBBBA.......................AcBBBBBBBBBBBBSAA...KEJakkkgJAA.',
+        '.......ABBBBBBBBBSSBBBKA.......................AABBBBBBBBBBBBSAA....AAakkkJJJjA',
+        '.......ABBBBBBBBBEBBBBcA.......................cAcBBBBBBBBBBBYAA....KAa6kkkJajK',
+        '.......ABBBBBBBBBEBBBBKA.......................KAccBBBBBBBBBBBcAA....AAJ2kk26jA',
+        '.......ABBBBBBBBBEBBBBBA........................BccBBBBBBBBBBBYAA....AAg5kk66EA',
+        '.......ABBBBBBBBBEBBBKA..........................AcBBBBBBBBBBBSAA.......a25aggA',
+        '.......ABBBBBBBBBEBBBAA..........................AcBBBBBBBBBBBSAc......ADJa5kaA',
+        '.......ABBBBBBBBBEBBBKA..........................AccBBBBBGGBBBBAA.......AWJ6ykA',
+        '......KABcBBBBBBBEBBBBA...........................AcBBBBGGGGPBBBA.......AAA26kA',
+        '......ABBOGGGGBBBEBBBAA...........................AccBBBGGGGOBBBAA.......AA2kkA',
+        '......ABPGGGGGBBSBBBBAA...........................ABcBBBGGGGBBBBAcB........AAAA',
+        '...cAKBBGGGGGBBBBBBBBBBA..........................ABBcBBYGGGGBBBBAA............',
+        '..AABBBBBBBOOBBBBBBBBBBA..........................ABccBYBBBBBBBBBBAA...........',
+        '..AABBBBBBBBBYBBBBBBBBBA..........................AcccBBBBBBBBBBBBBA...........',
+        '.ABBBBBBBBBBBBBBBBBBBBBA..........................AccBBBBBBBBBBBBBBBA..........',
+        '.ABBBBBBBBBBBBBBBYHHHHMA..........................AcBBBBBBBBBBBBBBBBAA.........',
+        '.ABBYHBGHYYYHYBBYGHHHTcA..........................AOYOBGYYYHHBHYGYYBAA.........',
+        'KAGGHHHHHHHHHHGHGAAAAAAA..........................AGOOHHHHHHHHHHHHHOA..........',
+        '.AAAAAAAAAAAAAAAAA................................AAAAAAAAAAAAAAAAAAAA.........',
+        '..KKAK.KKKAKK..AK..................................KAA.K.KKKAKAAAKK.K..........'
+    ];
+    const EFRAIN_PAL = [
+        0x010000, 0x0f0f10, 0x2c333b, 0x3b3524, 0x1f2327, 0x2b271a, 0x302013, 0x3a2718,
+        0x353020, 0x777b80, 0x050403, 0x443e2b, 0x190f09, 0x90613d, 0x262015, 0x20160d,
+        0x70492b, 0x310b07, 0x1a1c1f, 0x432c1b, 0x9b6c47, 0x581810, 0x4a432f, 0x641b13,
+        0x151515, 0x885b38, 0x707174, 0x24282e, 0x0d0b0a, 0x4b3321, 0x3d3a38, 0x260a06,
+        0x858888, 0x654126, 0xa9acaf, 0xb4b6b8, 0x660d16, 0x7b502f, 0x5e3c22, 0x363432,
+        0x2e2c2b, 0xbfac84, 0xc2b69f, 0xc5bca7, 0xcfcdc8, 0xa49168, 0xa37450, 0x54361f,
+        0x8a7b57, 0xad7c57, 0x544c46, 0x424141, 0x70523a, 0x815736, 0x6b3c41, 0x6a462a,
+        0x946540, 0x6a2930, 0x685957, 0x43120c
+    ];
+    {
+        const s = 166 / EFRAIN_MAP.length, w = Math.ceil(EFRAIN_MAP[0].length * s), top = 166 - EFRAIN_MAP.length * s;
+        mk('efrain', w, 170, g => {
+            g.fillStyle(0x000000, 0.35); g.fillEllipse(w / 2 + 1, 166, 80, 10);
+            EFRAIN_MAP.forEach((row, y) => [...row].forEach((ch, x) => {
+                if (ch === '.') return;
+                const x0 = Math.round(x * s), y0 = Math.round(top + y * s);
+                g.fillStyle(EFRAIN_PAL[PAL_KEYS.indexOf(ch)]);
+                g.fillRect(x0, y0, Math.round((x + 1) * s) - x0, Math.round(top + (y + 1) * s) - y0);
+            }));
+        });
+    }
+
+    // Cabeza de Aurelio, el hermano de Don Efraín: un ojo cosido, el otro lechoso, la misma cara y el mismo bigote.
+    // Aparece en el altar y cuando Don Efraín le pide consejo (habilidad del caso 2).
+    const AURELIO = pixelGrid(40, 40, P => {
+        const SK = 0x8a8f6a, SKd = 0x5e6248, SKl = 0xa3a882, HAIR = 0x2a2620;
+        P.ellipse(7, 20, 2, 3, SKd); P.ellipse(33, 20, 2, 3, SKd);
+        for (let x = 13; x < 28; x++) P.rect(x, 34, 1, 2 + (x * 7) % 3, x % 3 ? 0x6a0f14 : 0x8f0a1e);
+        P.rect(19, 34, 3, 2, 0xd8d0b8);
+        P.ellipse(20, 19, 13, 15, SK); P.ellipse(25, 23, 6, 7, SKl);
+        P.ellipse(20, 7, 13, 5, HAIR); P.rect(7, 7, 3, 10, HAIR); P.rect(30, 7, 3, 9, HAIR);
+        P.px(12, 12, HAIR); P.px(27, 11, HAIR); P.rect(18, 11, 2, 3, HAIR);
+        P.line(11, 14, 25, 11, 0x3a2a24); [13, 17, 21].forEach(x => P.rect(x, Math.round(14 - (x - 11) * 3 / 14) - 1, 1, 3, 0x3a2a24));
+        P.rect(11, 18, 7, 1, 0x2a1a14); [12, 14, 16].forEach(x => P.rect(x, 17, 1, 3, 0x2a1a14));
+        P.ellipse(26, 18, 4, 3, SKd); P.ellipse(26, 18, 3, 2, 0xd8d8c0); P.px(27, 18, 0x6a6a5a);
+        P.rect(19, 20, 3, 5, SKd);
+        P.rect(14, 26, 13, 2, 0x3a3632); P.px(15, 26, 0x6a6460); P.px(24, 26, 0x6a6460);
+        P.ellipse(20, 30, 3, 1.6, 0x140808); P.px(19, 29, 0xd8d0a0); P.px(21, 29, 0xd8d0a0);
+        [[10, 26], [29, 25], [13, 30], [27, 31]].forEach(([x, y]) => P.px(x, y, 0x4a4e38));
+    });
+    mk('brotherHead', 80, 80, g => AURELIO.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === '.') return;
+        g.fillStyle(AURELIO.pal[PAL_KEYS.indexOf(ch)]); g.fillRect(x * 2, y * 2, 2, 2);
+    })));
 
     // Víctimas en pixel art, convertidas de la imagen de referencia
     // Chica gótica
@@ -1086,392 +1492,111 @@ function generateTextures(scene) {
         0x8d7865, 0x97836e, 0xa7988e, 0xcfb8a6, 0xd9d8d7
     ]);
 
-    // Art vestido de Santa con hacha (nivel navideño), convertido de la imagen de referencia
-    pixelMap('artSanta', [
-        '..................................AAAAAAA...........................',
-        '.................................ALLLLLLI.A.........................',
-        '...............................ALLLLLLLLLKF.........................',
-        '..............................ALLLKIHILLLLLLG.......................',
-        '.............................AKLLKHHHKILLLLFAA......................',
-        '............................ALLLIHGGHHHHLLLLIHA.....................',
-        '...........................ALLLHHHDHHILLLLLLLHHA....................',
-        '...........................ALLHHFDGHILLLIHHGFDHH....................',
-        '..........................ALLIHHABHHKIGGFFFQRQFGAA..................',
-        '.........................AKLHHH.BHHHFFNQSUURUUQUQAA.................',
-        '.....................AAAALLHHHAAHHFQQSUUUUUUUUUUUQA.................',
-        '....................APRSRFIHHAAHGFQUUUUUUUUUUUUUUUAA................',
-        '....................ASTUURHFAABHPRUUUUUUUUURSURUUSQA................',
-        '....................CRUUUSQA.ADPRUUTUURPMNMMQRQRMNQA................',
-        '...................APRRUURQA.BQQSSRUUQRPJEJCQQRQBANA................',
-        '....................EQQRQQPAANQRRRSTRJPSTTTQATUBTUEA................',
-        '....................ANQRQRB.ANRRRSRQNNSSSUTTBUUBUUTA................',
-        '.....................ACMNA..APQRSPJNSSSAAAARUUUUTUA.................',
-        '.......................AA...APQQQNRSSSCAAABATTTTAAA.................',
-        '............................ANNPPNSSSMAAAOOBATUAAOA.................',
-        '............................AMPPNNSSSNAAOOAUAATAATA.................',
-        '.............................ANNNNSSSSEAAOAAAATAAAAA................',
-        '.............................BNNNNSPNSSSBAAAAAUQANRAA...AAA.........',
-        '..............................CNNNSRJNSTSPPAAQUUAPTTA..AMPPAA...AA..',
-        '..............................CNNNPSRJASTSSSQQUUBTUA...AMMMPPAAAAPA.',
-        '...........................AAAACNNPSSQEATSTSASQUQAA....AMMMMJNMMNQSA',
-        '.........................AAPQRAACNNQSSPBTTSATSUUUAA...AMMMMMJMHMNNSA',
-        '......................AAAARRTRAAACNQSSPBSTAAAAUBQAA...AMMMMMJMMHNHRA',
-        '...................AAAFIFARTUQPAAPCNQSSSSAAAAAATANA...AJJMMMMMMJHNOA',
-        '..................AGLLLLLARRQQTPACQMQSSSSAALAAAAAAA....AAAACMMMHGHQA',
-        '................AGKLLLLLLIAQTTURPAAMNNSSTAAOALALOAA....AE..AAMJHGILA',
-        '.............AAFLLLLLLLLLLAQQUQQQNAAMNNSSABAAOAOOAA....AJE...AHGHOA.',
-        '............AGLLLLLILLHKLLGARUTQQQMAAJNNSAOAAAAAAA....A.JEA...DHISA.',
-        '.........ABKLLLLLLLLHLHGLLLARUTQQQRPAAMNTAAAOAOAPA....AEJC.....HQGA.',
-        '.........GLLLLIKKLKLHHDGHLIHAURQRUSRNAANNSAAAAAAPA....AJJ......ASA..',
-        '.....AAJAHLLLLLGGGHHHHDGHHHHARRRUUSQNNEANTTAAAARAA...AEJEA......HA..',
-        '....APTTSPILLLLIHGDGHHDGHGHHGAQSTRTQNNNCBPTUTTRNA....AJJ.A......A...',
-        '...AANRUUQGKLKHHHHGFDGDGDDHHHHBMQQPNNPNNAAMPTTCA.....AJE.A..........',
-        '..AAQMPUUTJHHHHHHHHGDAADFHHILHGFCMNNNQPJGGAACCA.....AEJEA...........',
-        '.AANQQNRTTQGHHHHHHFDAAFFDFHKLIHHFFNNNNMFGHAFFIA.....AEE.A...........',
-        '.BNQQQNPSRQPGHHHFDAAAFHHFGHILLKHGQRQQNFHHGAGHKK.....AEA.............',
-        '.ANQQQQNQQQQEFFDAAAAAHHHHHIKLLLLGUUQQMFHHFDGILKDCBJAQQPE............',
-        'ABNQQQQPMQQQNAAAAAAAAFHIIIILLLLLQUUSQMHHGAFHIKIJSPRASTTSA...........',
-        'AANQQQQQCPQQEAAA...AAADHKLKLLLKGUUURQGHHAAHHIIJSTATEPTTTQA..........',
-        'AANNQQQQBBEBA......AAABBGKLLLKGPUURQNHHFAFHHHFQTTASNJSTTQA..........',
-        'AAANNQQCAAA........AACCBBAHKLHFUTRQPEHHAAFHHGFTTQAPERTTRE...........',
-        '.LBENNCA...........AACCCCBAAHHDSQQQNHHAAAAGHFQTTPAAQQSSQA...........',
-        'AOLGAAA...........AFFDCCBAAAAABMBJNEGDA..AAGFQTRNAAAQQQMA...........',
-        '.AAA..............DHHFBBBAAAAAAMQOMFFA....AAAPQQQA..AAAA............',
-        '.................AFILLKHDAAAAABOAAMMAA......AANQPA.E.A..............',
-        '................AJHHKLLLLKGAAAOMAAEMAA........AENAEE.A..............',
-        '...............AMRTQIGLLLLLFRPBEOOJAA...........A.EEA...............',
-        '...............JQSTUSPIHLLINTUNJABDDA...........AEEEA...............',
-        '..............APRRTUUTRPIHMSUUQPPCDHHA..........AEE.A...............',
-        '...............CQRQUTUUURPSURUQQQCHHGMB..........AC.................',
-        '...............AANQRRTUUTTUSRRRQNBFHQTUJ............................',
-        '................FCMQRRSTUSURSRRQNJMRTUUPA...........................',
-        '..............AFHHDGNQQRSQUUSQQNQQRSSQQBA...........................',
-        '..............AHHHHGAJPRQRSTQQPMQQRQRQGFA...........................',
-        '..............AILLHHHFAJPPQQQQNPQQQPFBHH............................',
-        '..............AKLLLKHHGDABMQQNAPQQEAFHHILLAA........................',
-        '..............AILLLLIHHHHGBAAAAAAADHHHILLLLAA.......................',
-        '..............AILLLLLLIHHHGAAAAFFFGHIKLLLLLL........................',
-        '...............GLLLLLLLLHHAAAAADHHHHHHHHGHLLLA......................',
-        '..............AFKLLLLLLIHAAA..AAADHGHFFDHHKLLD......................',
-        '............AADHILLLLLLHHAA.....AADGBAGHHHHLLF......................',
-        '...........AMPFLKKLLLLHHAA.......AAAAHHHHHHILD......................',
-        '...........ANTSILKLLLHHHAA.........AHHDHHHHHGB......................',
-        '..........AAUUTPKLKIHHHAA..........AFFBBDFFDUJ......................',
-        '..........ASUUUSMHHHHHHA...........AQQQQRTTUUUB.....................',
-        '..........AASSUUTNGHHHAA..........AQQQQTUTURTUB.....................',
-        '.........AACMRRSRQPJFAA...........AQQQQQTQQQUNA.....................',
-        '........AAJJBNQQQQQQQA............ANQQBAAAQQQAA.....................',
-        '.......AAJJJEAANQQQQQA.............AAAAAAAAAAA......................',
-        '.......ABJJEAAAANQQPB...............AAAAAAAAJAAAAAAAA...............',
-        '......AAJJJAAAAAAAAA................AAAAABEJBEJBAAAAAA..............',
-        '.....AAJJEAAAAAA...................ACEEEEEBBAAAAAAAAAAA.............',
-        '.....AAJEAAAAAA....................ABBBABBAAAAAAAAAAAAAA............',
-        '......AEEECAAAA....................AAAAAAAAAAAAAAAAAAAAAA...........',
-        '......ABEEECAAA....................AAAAAAAAAAAAAAAAAAAAAA...........',
-        '......AAEEEEAAA....................AAAAAAA....AAAAAAAAAAA...........',
-        '.....AAJJJAAAAAA...............................A.....A.AA...........',
-        '.....AJJAAAAAAAAA...................................................',
-        '....AAAAAAAAAAAAAA..................................................',
-        '....................................................................'
-    ], [
-        0x000000, 0x0a0606, 0x171414, 0x260001, 0x312523, 0x400103, 0x5a0207, 0x72010a,
-        0x910210, 0x493c38, 0xb20517, 0xca071d, 0x6e6457, 0x888686, 0xd7715d, 0xaaa7a7,
-        0xc3c2c2, 0xcecdcd, 0xdcdbdb, 0xe4e4e4, 0xeaeaea
-    ]);
-
-    // Gorritos navideños: copia de un personaje con un gorro dibujado sobre la cabeza.
-    // La textura gana HAT_PAD px arriba para que el gorro no se corte (GameScene ajusta el origen).
+    // Contorno de los accesorios dibujados sobre los personajes (equipo de filmación)
     const HAT_K = 0x140a0c;
-    const HAT_DRAW = {
-        santa: (g, x, y) => {
-            g.fillStyle(0xc2172f); g.fillTriangle(x - 15, y, x + 15, y, x + 20, y - 26);
-            g.lineStyle(2, HAT_K); g.strokeTriangle(x - 15, y, x + 15, y, x + 20, y - 26);
-            g.fillStyle(0xf0f0f0); g.fillRoundedRect(x - 18, y - 4, 36, 9, 4); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x - 18, y - 4, 36, 9, 4);
-            g.fillStyle(0xf0f0f0); g.fillCircle(x + 20, y - 26, 5); g.lineStyle(2, HAT_K); g.strokeCircle(x + 20, y - 26, 5);
+
+
+    // Equipo de filmación del caso 2: copias de las víctimas con accesorios de rodaje dibujados encima.
+    // Cada accesorio recibe el centro de la cabeza (x) y el borde superior de la cabeza (y), con HAT_PAD arriba.
+    const CREW_PROPS = {
+        // Caña de sonido con el micrófono peludo
+        boom: (g, x, y) => {
+            g.lineStyle(5, HAT_K); g.lineBetween(x + 24, y + 74, x + 44, y - 22);
+            g.lineStyle(3, 0x5a5f66); g.lineBetween(x + 24, y + 74, x + 44, y - 22);
+            g.fillStyle(0x8a8f96); g.fillEllipse(x + 44, y - 28, 24, 12); g.lineStyle(2, HAT_K); g.strokeEllipse(x + 44, y - 28, 24, 12);
+            g.lineStyle(1, 0x5a5f66); for (let i = -9; i <= 9; i += 4) g.lineBetween(x + 44 + i, y - 33, x + 45 + i, y - 23);
         },
-        elf: (g, x, y) => {
-            g.fillStyle(0x2f8a44); g.fillTriangle(x - 15, y, x + 15, y, x - 8, y - 32);
-            g.lineStyle(2, HAT_K); g.strokeTriangle(x - 15, y, x + 15, y, x - 8, y - 32);
-            g.fillStyle(0xc2172f); g.fillRect(x - 17, y - 4, 34, 8); g.lineStyle(2, HAT_K); g.strokeRect(x - 17, y - 4, 34, 8);
-            g.fillStyle(0xf0f0f0); for (let i = 0; i < 5; i++) g.fillTriangle(x - 15 + i * 7, y + 4, x - 9 + i * 7, y + 4, x - 12 + i * 7, y + 9);
-            g.fillStyle(0xc9d3da); g.fillCircle(x - 8, y - 33, 4); g.lineStyle(2, HAT_K); g.strokeCircle(x - 8, y - 33, 4);
+        // Cámara de video al hombro con la luz de grabación
+        cam: (g, x, y) => {
+            g.fillStyle(0x2a2d33); g.fillRoundedRect(x + 4, y + 30, 34, 18, 3); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x + 4, y + 30, 34, 18, 3);
+            g.fillStyle(0x16181c); g.fillRect(x + 38, y + 32, 12, 14); g.lineStyle(2, HAT_K); g.strokeRect(x + 38, y + 32, 12, 14);
+            g.fillStyle(0x3a6ad8, 0.8); g.fillRect(x + 48, y + 34, 2, 10);
+            g.fillStyle(0x16181c); g.fillRect(x + 10, y + 24, 14, 7); g.lineStyle(1.5, HAT_K); g.strokeRect(x + 10, y + 24, 14, 7);
+            g.fillStyle(0xff1f3d); g.fillCircle(x + 32, y + 35, 2.5);
         },
-        antlers: (g, x, y) => {
-            g.lineStyle(4, HAT_K); g.beginPath(); g.arc(x, y + 8, 16, Math.PI * 1.1, Math.PI * 1.9); g.strokePath();
-            g.lineStyle(2, 0x6a4422); g.beginPath(); g.arc(x, y + 8, 16, Math.PI * 1.1, Math.PI * 1.9); g.strokePath();
-            [-1, 1].forEach(s => {
-                g.lineStyle(5, HAT_K); g.lineBetween(x + s * 10, y - 2, x + s * 14, y - 22); g.lineBetween(x + s * 13, y - 14, x + s * 22, y - 18); g.lineBetween(x + s * 14, y - 22, x + s * 10, y - 28);
-                g.lineStyle(3, 0x8a5a2a); g.lineBetween(x + s * 10, y - 2, x + s * 14, y - 22); g.lineBetween(x + s * 13, y - 14, x + s * 22, y - 18); g.lineBetween(x + s * 14, y - 22, x + s * 10, y - 28);
-                g.fillStyle(0xc2172f); g.fillCircle(x + s * 9, y - 1, 3);
-            });
+        // Boina de director
+        beret: (g, x, y) => {
+            g.fillStyle(0x2a1418); g.fillEllipse(x + 3, y + 4, 44, 16); g.lineStyle(2, HAT_K); g.strokeEllipse(x + 3, y + 4, 44, 16);
+            g.fillStyle(0x4a2228); g.fillEllipse(x - 4, y + 1, 18, 6);
+            g.lineStyle(2, HAT_K); g.lineBetween(x + 3, y - 4, x + 5, y - 9);
         },
-        beanie: (g, x, y) => {
-            g.fillStyle(0xc2172f); g.slice(x, y, 16, Math.PI, 0); g.fillPath();
-            g.fillStyle(0xf0f0f0); g.fillRect(x - 15, y - 9, 30, 3);
-            g.lineStyle(2, HAT_K); g.beginPath(); g.arc(x, y, 16, Math.PI, 0); g.strokePath();
-            g.fillStyle(0xf0f0f0); g.fillRoundedRect(x - 18, y - 3, 36, 8, 3); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x - 18, y - 3, 36, 8, 3);
-            g.fillStyle(0xf0f0f0); g.fillCircle(x, y - 18, 5); g.lineStyle(2, HAT_K); g.strokeCircle(x, y - 18, 5);
+        megaphone: (g, x, y) => {
+            const pts = [{ x: x - 26, y: y + 60 }, { x: x - 50, y: y + 50 }, { x: x - 50, y: y + 78 }, { x: x - 26, y: y + 68 }];
+            g.fillStyle(0xefe3c8); g.fillPoints(pts, true); g.lineStyle(2, HAT_K); g.strokePoints(pts, true);
+            g.fillStyle(0xc2172f); g.fillRect(x - 44, y + 53, 4, 22);
+            g.fillStyle(0x2a2d33); g.fillRect(x - 26, y + 60, 8, 8); g.lineStyle(1.5, HAT_K); g.strokeRect(x - 26, y + 60, 8, 8);
         },
-        tree: (g, x, y) => {
-            [[y, 15, 12], [y - 9, 11, 10], [y - 17, 7, 9]].forEach(([by, hw, h]) => {
-                g.fillStyle(0x2f8a44); g.fillTriangle(x - hw, by, x + hw, by, x, by - h);
-                g.lineStyle(2, HAT_K); g.strokeTriangle(x - hw, by, x + hw, by, x, by - h);
-            });
-            [[x - 6, y - 3, 0xc2172f], [x + 6, y - 6, 0x4a8ad8], [x - 2, y - 14, 0xf0f0f0]].forEach(([cx, cy, c]) => { g.fillStyle(c); g.fillCircle(cx, cy, 2); });
-            g.fillStyle(0xe6edf2); g.fillTriangle(x - 4, y - 25, x + 4, y - 25, x, y - 31); g.fillTriangle(x - 4, y - 28, x + 4, y - 28, x, y - 22);
+        // Claqueta abierta
+        clapper: (g, x, y) => {
+            g.fillStyle(0x16181c); g.fillRect(x + 4, y + 60, 32, 22); g.lineStyle(2, HAT_K); g.strokeRect(x + 4, y + 60, 32, 22);
+            g.fillStyle(0xefe3c8); [0, 1, 2].forEach(i => g.fillRect(x + 8, y + 66 + i * 5, 24, 1.5));
+            const bar = [{ x: x + 4, y: y + 60 }, { x: x + 36, y: y + 50 }, { x: x + 37, y: y + 56 }, { x: x + 5, y: y + 66 }];
+            g.fillStyle(0xefe3c8); g.fillPoints(bar, true); g.lineStyle(2, HAT_K); g.strokePoints(bar, true);
+            g.fillStyle(0x16181c);
+            [0, 1, 2].forEach(i => g.fillPoints([{ x: x + 10 + i * 9, y: y + 58 - i * 3 }, { x: x + 15 + i * 9, y: y + 56.5 - i * 3 }, { x: x + 13 + i * 9, y: y + 62.5 - i * 3 }, { x: x + 8 + i * 9, y: y + 64 - i * 3 }], true));
         },
-        bow: (g, x, y) => {
-            [-1, 1].forEach(s => { g.fillStyle(0xc2172f); g.fillEllipse(x + s * 9, y - 6, 18, 12); g.lineStyle(2, HAT_K); g.strokeEllipse(x + s * 9, y - 6, 18, 12); });
-            g.fillStyle(0x8e1622); g.fillTriangle(x - 3, y - 2, x - 9, y + 8, x - 1, y + 6); g.fillTriangle(x + 3, y - 2, x + 9, y + 8, x + 1, y + 6);
-            g.fillStyle(0xa8142a); g.fillCircle(x, y - 5, 5); g.lineStyle(2, HAT_K); g.strokeCircle(x, y - 5, 5);
+        // Reflector dorado
+        reflector: (g, x, y) => {
+            g.fillStyle(0xd8a83a); g.fillCircle(x + 34, y + 66, 15); g.lineStyle(3, 0xd8dce0); g.strokeCircle(x + 34, y + 66, 15);
+            g.lineStyle(1.5, HAT_K); g.strokeCircle(x + 34, y + 66, 17);
+            g.fillStyle(0xfff2a0, 0.7); g.fillEllipse(x + 29, y + 60, 10, 6);
+        },
+        // Tabla con el plan de rodaje
+        clipboard: (g, x, y) => {
+            g.fillStyle(0x8a5a30); g.fillRect(x + 14, y + 56, 20, 26); g.lineStyle(2, HAT_K); g.strokeRect(x + 14, y + 56, 20, 26);
+            g.fillStyle(0xf4f0e4); g.fillRect(x + 17, y + 60, 14, 19);
+            g.fillStyle(0x6a6a72); [0, 1, 2, 3].forEach(i => g.fillRect(x + 19, y + 64 + i * 4, 10 - (i % 2) * 3, 1.5));
+            g.fillStyle(0x9aa2aa); g.fillRect(x + 20, y + 54, 8, 4); g.lineStyle(1, HAT_K); g.strokeRect(x + 20, y + 54, 8, 4);
+        },
+        // Cámara de fotos colgada del cuello (scouting de locaciones)
+        photo: (g, x, y) => {
+            g.lineStyle(2, 0x16181c); g.lineBetween(x - 11, y + 40, x - 6, y + 58); g.lineBetween(x + 11, y + 40, x + 6, y + 58);
+            g.fillStyle(0x2a2d33); g.fillRoundedRect(x - 12, y + 56, 24, 15, 3); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x - 12, y + 56, 24, 15, 3);
+            g.fillStyle(0x16181c); g.fillCircle(x, y + 64, 5.5); g.lineStyle(1.5, 0x9aa2aa); g.strokeCircle(x, y + 64, 5.5);
+            g.fillStyle(0xefe3c8); g.fillRect(x + 6, y + 58, 4, 2);
+        },
+        walkie: (g, x, y) => {
+            g.lineStyle(2, HAT_K); g.lineBetween(x + 32, y + 58, x + 32, y + 44);
+            g.fillStyle(0x16181c); g.fillRoundedRect(x + 26, y + 56, 12, 22, 2); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x + 26, y + 56, 12, 22, 2);
+            g.fillStyle(0x7dff4a); g.fillRect(x + 29, y + 59, 3, 2); g.fillStyle(0x3a3d44); g.fillRect(x + 28, y + 64, 8, 9);
+        },
+        // Paleta de maquillaje y brocha
+        palette: (g, x, y) => {
+            g.fillStyle(0x2a2d33); g.fillRoundedRect(x + 12, y + 62, 26, 14, 3); g.lineStyle(2, HAT_K); g.strokeRoundedRect(x + 12, y + 62, 26, 14, 3);
+            [[17, 0xd8a080], [23, 0xc2172f], [29, 0x8a5a3a], [34, 0xf4d0c0]].forEach(([dx, c]) => { g.fillStyle(c); g.fillCircle(x + dx, y + 69, 2.5); });
+            g.lineStyle(3, HAT_K); g.lineBetween(x + 38, y + 58, x + 46, y + 46); g.lineStyle(1.5, 0xd8c8a0); g.lineBetween(x + 38, y + 58, x + 46, y + 46);
+            g.fillStyle(0x16181c); g.fillEllipse(x + 47, y + 44, 4, 6);
+        },
+        // Credencial del rodaje
+        badge: (g, x, y) => {
+            g.lineStyle(1.5, 0xc2172f); g.lineBetween(x - 9, y + 40, x - 2, y + 56); g.lineBetween(x + 9, y + 40, x + 2, y + 56);
+            g.fillStyle(0xf4f0e4); g.fillRect(x - 6, y + 56, 12, 15); g.lineStyle(1.5, HAT_K); g.strokeRect(x - 6, y + 56, 12, 15);
+            g.fillStyle(0xc2172f); g.fillRect(x - 5, y + 57, 10, 4);
+            g.fillStyle(0x6a6a72); g.fillRect(x - 4, y + 64, 8, 1.5); g.fillRect(x - 4, y + 67, 5, 1.5);
+        },
+        // Sangre falsa de maquillaje (el actor del corto)
+        fakeBlood: (g, x, y) => {
+            g.fillStyle(0xc2172f, 0.9);
+            g.fillCircle(x - 9, y + 20, 3); g.fillRect(x - 10, y + 20, 2, 11); g.fillCircle(x - 9, y + 31, 1.6);
+            g.fillRect(x + 7, y + 14, 2, 8); g.fillCircle(x + 8, y + 22, 1.4);
         }
     };
-    const withHat = (base, hat, key) => {
+    const crew = (base, key, props) => {
         const { rows, pal } = CHAR_MAPS[base];
         const top = rows.findIndex(r => /[^.]/.test(r));
         let sx = 0, n = 0;
         for (let y = top; y < top + 8; y++) [...rows[y]].forEach((ch, x) => { if (ch !== '.') { sx += x; n++; } });
-        pixelMap(key, rows, pal, g => HAT_DRAW[hat](g, (sx / n + 0.5) * 2, HAT_PAD + top * 2 + 8), HAT_PAD);
+        pixelMap(key, rows, pal, g => props.forEach(p => CREW_PROPS[p](g, (sx / n + 0.5) * 2, HAT_PAD + top * 2)), HAT_PAD);
     };
-    withHat('victimA', 'santa', 'victimA_santa'); withHat('victimB', 'elf', 'victimB_elf');
-    withHat('victimC', 'antlers', 'victimC_antlers'); withHat('victimD', 'beanie', 'victimD_beanie');
-    withHat('victimH', 'tree', 'victimH_tree'); withHat('finalGirl', 'bow', 'finalGirl_bow');
-
-    // Jason Voorhees con machete (mundo 2)
-    pixelMap('jason', [
-        '............................................AAAA.................',
-        '........................................AACDDAJKAA...............',
-        '......................................AAOQQRSSALBSA..............',
-        '.....................................AEPORRSSSALFSSA.............',
-        '.....................................AHPPRSSSSLABSSCA............',
-        '.....................................APPRSSSSSSSSSSSBA...........',
-        '....................................AIPRRSSBSSSSSSSSAA...........',
-        '....................................ANNRSSSSLSSSSSSSA............',
-        '...................................AACACRSSSSSSCSSSSSA...........',
-        '...................................AJJKBRSSSSSMRRRMSSB...........',
-        '...................................AJJKARSSRAASMMMSBAA...........',
-        '...................................AAAAARSSAAAASSSBAAA...........',
-        '....................................APGQRSSBAMACSQAMBA...........',
-        '...................................AAPNRRSSSAAARSSABSA...........',
-        '....................................AAPQRSSSSSMSSSSSSA...........',
-        '...................................AAADQRBSSSMSSRRSMMA...........',
-        '..................................AAGAAORSSSMSSSSSSSA............',
-        '...............................AAAADLAAARRSBSSSBSOSSBA...........',
-        '............................AAAAEJBBNJAABRRSSSSSSSSDA............',
-        '...........................AAANNNJABNLAAACQRRSSCSNSA.............',
-        '...........................CCDLNNDAGNNBADBLQRSSHSFAA.............',
-        '..........................BLNNINNCINNNKANLABORSSSEAA.............',
-        '.........................ANNNNLNNAINNANAAPLLBAAAAAIA.............',
-        '.........................ANNNNNENCAABAOAHAPPPBAADHNBAA...........',
-        '........................ADGNNNNENKGBNINAILABAIAAGAAGAA...........',
-        '........................AGGNNNNNFKNHNNAAQLQQQQIAJNALKA...........',
-        '.......................AAKGINNNNCKNINNALQQPPQQQANNALLA...........',
-        '.......................AJLGGKNNIAKNLINAOQQQQQQQALNJALAA..........',
-        '......................AANLGNHNKBBKNNJNAPQQQQQQQANBIALHAA.........',
-        '.....................AANNNLNNKIAALNNILAQQQQQQQQALAGALAAA.........',
-        '....................AAGHNNNNNHAAJLNNNDAPQQQQQQQALFBGLA...........',
-        '...................AABLFHNNHGAAAKNNNNCBPQQHQQQNANNAJKA...........',
-        '...................ACNNKDEJKBAABHLNNNDAQQIHQQQCANIBJKA...........',
-        '...................ACNNNLDBFAAAAFJNNNDAQQHHQQQAANCAKJA...........',
-        '..................AABJNNNDADAAAAEINNNAAQQIHQQQAANAAHGA...........',
-        '..................AADGNNNNKAA.AAFGJNNAAQQQQQQLAANAGGGBA..........',
-        '.................AANNINFFKKA..AEEFINNACQQQHQQAAANADDLNLA.........',
-        '.................AKNNNNNFFAA..AEFEINNAJQIIHQQAABJAELNLJA.........',
-        '.................ANNNNNNNHAA.AAFFJNNNAJPIQIPOAAAIAEEEFGHA........',
-        '................ANNHHDFNNNA..AFFINNNJALKQGLQGAABKAAEGKNLA........',
-        '................AANNICCGJBA..AFJLNNNBAKQIOPIGBABOIAGLNNNA........',
-        '................AFNNNHDEHA..ADFJNNNNGAKQNPKHLLAAOLAHHLLGA........',
-        '................AHNNNNGDDA..AFGNNINNNAIPQPIIQQABNNAEGHGGBA.......',
-        '................AAAGNNNNA...AHNNILNNDANKJIQQQQAAOAAADFINNA.......',
-        '................AOBAAANNA..AANNIHLNNCANLLQQQQPAANBAAGJNNNA.......',
-        '...............APQQOLAAAA..ALNJANNNNAAAAQQPAAAABNNAAGGEBAA.......',
-        '...............AQQQQQQIBA..AANCANNNNAEEAABAAFGAANNAAAAANNA.......',
-        '...............AQKAQQQQAA...AKAANNNNAGJJJEJJJJFANBAAADIQRA.......',
-        '................AHFAHQQA....AAFBAJNAAKJJJEJJFFFAAACAANQRRRA......',
-        '...............AAAHAHQAA....AHHFAAAACJJHEBABDHJHCAAAFOQFNQA......',
-        '..............ABKAAHACA....AAKJIHAAAJKGACACEJJKJJGAAANOBQOA......',
-        '..............AOOGAHAA.....ABKKKJHBGKJFAAAEFJKKKKHAAAAIKPEA......',
-        '.............AAQJKACA......AIJKKKKKKKIAAADEEGKKKKKBAAACPLA.......',
-        '............AAQEJAAAA......AJKKKKKKKKAA.AAEEEEKKKKKAA.AAA........',
-        '............ARPNOA........AAJGGKKKKKEA..AABEHEFGKKKAA............',
-        '...........AARKQBA........AHJGKKKKKIAA...AAADIJGKKKHAA...........',
-        '..........ARRNLDA.........AKJKKKKKKAA.....AACEKKKKKKAA...........',
-        '.........AARNONA.........AGKKKKKKJIA.......AAEFKKKKKICA..........',
-        '........AARNNOBA.........AJKKKKKJEAA........AEFFKKKKKIA..........',
-        '.......AARNNQBA.........AAKKFFKKIEA.........AAFHHKKKKKAA.........',
-        '.......AOONOQA.........ADFKGFFKKJAA..........AFIIKKJKKEA.........',
-        '.....AAORONOQA.........AKKKFFFIKAA...........AEIJJKEKKEA.........',
-        '....AADRROORAA.........AKKKIFFGEB............AAAJJEFJKEA.........',
-        '....ALQROMKRA.........AAJKKKKFFBA............AAHIFEHKKDA.........',
-        '...AARROOMQAA........AAJJJKKKHHAA............AAIIFGKKJAA.........',
-        '..AARPOOMPAA.........AAJJFFFGJAAA.............AAFFKKJEDA.........',
-        '..ARMOOLORA.........AAAIJFFFJJBA..............AAFFKKGDDA.........',
-        '.AQPMLLMRAA.........AAGIGFFJKAA...............AAFJKKEEDA.........',
-        '.AQMMMNRAA.........AAHIHFFJKIA................AAFKKFGHJJA........',
-        'AIMMMOOBA..........AKKJIFJJJBAA................AKKIFGIJJA........',
-        'AOMOMJAA...........AKKJJHJKGAA.................AJKFFGHGFA........',
-        'ARMRAAAA..........AAJKKKKKKDAA................AAHJGGGFFFA........',
-        'ARRAA............AADFFKKKKFFA.................AAGJKKKJKKAA.......',
-        'AAAA.............AKKJFFKJKFFA.................AJJKKKJHDCAA.......',
-        '.................AKKKAAAKKIAA.................AJJHFAAAGIAA.......',
-        '.................AAADIIAAAIA..................AJHAAAIIGIIAA......',
-        '.................AAFEFFJCAAA..................AAAADFIJIAIDAAAA...',
-        '................AAFIJIIGDGA...................AAAEDGGIJJIIJJIAA..',
-        '...............AADDDGIIIGGA...................AAEDDECBCDHIJEDAA..',
-        '...............AAEDDDHIIAAA...................AAEDEDACFHHHHHHHHA.',
-        '..............AAAAAAAAAAAAA...................AAAAAAAAFHHHHHHGFA.',
-        '..............AAHHHHHHHBAAA...................AAAAAAAAAAAAAAAAAA.',
-        '..............AAHHHHHHHHAA.......................................',
-        '..............AAAAAAAAAAA........................................',
-        '.................................................................'
-    ], [
-        0x000000, 0x050404, 0x0a0807, 0x120f0c, 0x171411, 0x1d1916, 0x26211c, 0x302823,
-        0x3a3028, 0x3e372f, 0x453d34, 0x4f4639, 0x6b1f20, 0x565141, 0x65584f, 0x7d6551,
-        0x89745c, 0x998d7c, 0xd4c9b0
-    ]);
-    // Jason X: Uber Jason con armadura metálica y machete (nivel en el espacio)
-    pixelMap('jasonX', [
-        '..................................................................',
-        '...........................................AAAAAAAA...............',
-        '..........................................AIDNOAMHMBA.............',
-        '.........................................ALOIBPPDILOA.............',
-        '.........................................EOMHCPONFAOPA............',
-        '.........................................IIEMOPGMLLNNA............',
-        '........................................AAHMLPPNMMKNNAA...........',
-        '........................................JKBGMPMGGKKMKKA...........',
-        '........................................ELKBNPPLMJGLMLA...........',
-        '........................................AACAMPABBKLKAAA...........',
-        '.........................................IHKMPAHFBJAIBA...........',
-        '.........................................BHKGOPAALMJBLA...........',
-        '.........................................BHGGDMMLLMMIJA...........',
-        '........................................AAHKJJKKMMMNLA............',
-        '......................................BACDADKLPLMJLFJA............',
-        '..............................AAAA..AAAAGDBAJMLLMMMNA.............',
-        '............................AFMONAABBFGGFDDBAJLMMDLEA.............',
-        '...........................AMNOKLGNNMFABCDDCBACKMMAA..............',
-        '..........................ANMMKMNJGGLLNOFCDCCBBAAAADA.............',
-        '..........................ANLNOONPNBCCBEOOBDDCBBBBACDAA...........',
-        '..........................GLLGGPONNAIHCCDLOBEECCBCCBD.AA..........',
-        '..........................EJAKLKLJDHHMPNGBLMACDDDDCACF.A..........',
-        '..........................ABHAMMOLHHGLLLFFCLNLFDE.DCD...A.........',
-        '.........................ABDIHABAFHLJLOOOOMLLBAJD.EE..DEB.........',
-        '........................AABBHHF.AFANNNMLNOPOMMKAAEEEE.CDB.........',
-        '.......................AAPFIHHH.A.ALJONNMLJMOFNFDEEEE.CCB.........',
-        '.......................APNGHHIH....AMLKKKNOKLOBEDDEEE.BAB.........',
-        '......................ADONMDIIHA...AKJGLLLLNMDNGADEDDEABA.........',
-        '......................AMLMOKCIFAB.JGAKLNNNNGBAIAACDDDDABB.........',
-        '......................AKPOKLCHAABGLONABCCCBAIEAACBCCBAABBA........',
-        '......................AAKGNEHJLACJLLDLKAABAIABOKABBBDABBCA........',
-        '.....................AFANLJFHNAAAFECOKIMONNBCNBFECBCDABCDB........',
-        '...................ACEBIFGDHMEA.BFJLKMLJLLLMNJFABDCDAABCCAA.......',
-        '...................AOMBHHHILBA..ADEFOMEGPMMDGGABDDDDAABACDA.......',
-        '..................AAMOKAHHHCA....EKLKDOKJKENJACHBDDBABAACFBA......',
-        '..................APPPNGHHHA.....AEDEKJGPNJLONBADDEAAABDCDFA......',
-        '.................AOMPNNLFHH......AKKLMKJONNBEBHCDDDAABABCDFAA.....',
-        '.................ALKJJMMHH.......AAEKLMLMJJIEMABDDDAAAAACDDEA.....',
-        '................AALDELGMHHA......AFAACMOMNMDGAHAEDEA.ABBBCDEA.....',
-        '.................DMDHFMLHHA......FHBDALOJKHANBBBDDDA.AAABCCDBA....',
-        '................ALLBMHGHHGA.....AGHEAAEMMKBHCBCBDDDA...AAACEFA....',
-        '................BNJBOGHHGA......BMBACIIADFBIFACCDDDA....ABABDFA...',
-        '................GNJHJLHHA.......AAANNAHIHAAABAADDDEAA...AACDFFDA..',
-        '................GNLHDNHBB.......ADECAMCBCAHCNBACDDEDA...AACDAAAA..',
-        '................GJMHBNFA........A.DDCAMOMONEKAIADDEFA....ACAADGA..',
-        '................AKKHBMB........AD..DDCBBNMKCALBDDDDFFA....ADFEFGB.',
-        '................EOPMJKA........A.....DCCCCCCCCDCCDAMKBA...ADGACEE.',
-        '................BBABOJ........AC....DDDDDDCCDCCADAMGGKA...AAGAADE.',
-        '................CKLJEA........A....EDDCDCCCCDCACAMMOKMA....AEAAAE.',
-        '...............BLMNKAA........A...EDDCDDDCCCBABABMGNPNAA...AAADFA.',
-        '...............KLKLKEA.......AC...DDDCDDDCCAABBFNNLGLLGA....ADEB..',
-        '..............AGMIIIAH.......A...EDCDDDDCBABBAJGLKNJJFMD..........',
-        '.............AAFFAIBCC......AA...DCDDDDCBAAACCDDEKNMJONK..........',
-        '.............ANGHAJBKA......A....DCDDDDBB..ADDDFJJLNLJMK..........',
-        '.............AALEBALAA......A....CCDDDCBA..AAECGKJKMMGLKA.........',
-        '............ANCGALAAA.......A...DDCDDCBA....AAEELLGLNLLKE.........',
-        '..........ADMKKJAA.........AD..EDDDCDBA......ABDLMGGLMJKG.........',
-        '.........AMLKLLEA..........A...CDDDDBAA.......AEGMGEKLMKKA........',
-        '........APKKKNAB...........A...DCDDDBA.........AEMFEKKNJJA........',
-        '........FLKKNA.................FDDCCA..........ACJJEGJNJLA........',
-        '......ABMKKNOA............ADD...DDCBA...........AFPNJANKLA........',
-        '.....AMNLLMLA............ABECD..DCBAB...........ACIGEIHHJA........',
-        '....ANLLKKNA.............A.CCCDDCBAB.............AIHFIIIHB........',
-        '...AOKKKINA..............A.CCCCCCBA..............AHIIIIBGMA.......',
-        '..AOIKKHMB..............ABEDCCDBBA...............ABAABBOLJA.......',
-        '.AOKHKHLFB..............A..DCCBBBA..............AMJPOIBAGB........',
-        'AMHHHJLJA..............A...DCBBBCA..............ALNNOMKABA........',
-        'ALHJHIHB..............AA..DCBBBCCA..............AIECDLLACA........',
-        'AMHIHLA...............AE..CBBBBCCA..............ALLPODLJCA........',
-        'OLII.A................A..DCBBBCCA...............AGJGLHKKB.........',
-        'LLK...................B..CBBBCCBA................GGKJKKKE.........',
-        'AA...................A..DBBBCDBA.................DJKJLMJKA........',
-        '.....................A.DECCCCCA..................CKKJLMJJ.........',
-        '.....................ADBCCDBCAA..................CLJGLMJJ.........',
-        '....................ADDFCBBCCA...................DFJGLMKK.........',
-        '....................AECBBBCDB.....................AMKKINLA........',
-        '....................BADDBACCA.....................AIFFIAB.........',
-        '....................ACECBBAA.....................CAAAAABGA........',
-        '....................AGDBCCAA.....................ANFBABMKKA.......',
-        '...................AAFFFDCA......................ALJIFBPLGGAA.....',
-        '...................AGFBAAAA.......................FJHFANNELLDBB...',
-        '..................AEGJJKJG........................CECCBEGNLOJDFCA.',
-        '..................AFFDCCCDD..........................AABELGKDCCDB.',
-        '..................AAAAAAAAA.......................AAAAAAAAAAAAAAA.',
-        '..................................................................'
-    ], [
-        0x000000, 0x050403, 0x0b0908, 0x100d0c, 0x191613, 0x231c18, 0x2a2724, 0x412519,
-        0x5d3b2a, 0x393531, 0x45413c, 0x544f4a, 0x666059, 0x7a756d, 0x948d83, 0xb4afa4
-    ]);
-    // Cabeza de la madre de Jason: aparece para marcar el camino (habilidad del mundo 2)
-    const MOM_MAP = [
-        '..................A.AA.................',
-        '............AAA..AKARAAA.A.............',
-        '...........AAAPBAAROOMAAANAA...........',
-        '..........BHAAKQNRKRPKKPPBAOA..........',
-        '.........CABPNAMRQPOQQMRORBAAA.........',
-        '......AAAAQPPROQROQQQMRQRNNQCBA........',
-        '.....ANNNPONQQRRNQQQMQRQPRRRQNNEA......',
-        '......AAKPPQQRRRNMPMPRQQRRRRRRKAOA.....',
-        '..A.AAONQKQQRNPQKOQPQOQRQRRQORQKA......',
-        '..CAAOQQQQNNPOPMPMNQKMPQRNRRRPNNAAA....',
-        '..AOOBHMMRRRRPMOKDOKKPFONPPPPRROPQOA...',
-        '...AAMPQOQRONMHPCEGGPJIFFDNNORPRMAA....',
-        '.AANMQQQRQNMOMCDFIJGJJJJLICMMNRNRNAA...',
-        'AMNAMMMRQPNKMCFFIIJLIJJJJLJCHNQRORCAB..',
-        'AAAAHMNOQMNQMEGFJIGJJJJLJJGCOMMQRMQAOA.',
-        '..AAONMMQMPMDFIIIJJFILJLJJLIKQQMQQKBAOA',
-        '.AOMMNMQQPMCDFIIIJJJFJIJLLJIBMPRMQAOAA.',
-        'AKAKPKQMNMBEEFJFIJJJIGILJLIJGMQMRNNA...',
-        'AAAPNKKQOHBEEGIGFIIJJJJILLLJIMMRRNOPA..',
-        '.APAKNKQMKCEEGGBBBDDJIIICBCJGMNNOKAANA.',
-        '.APAHMQQMDEDEFBFHLEFJIGDHMMDJMNNRHMAD..',
-        '..A.BMQMMHEFEFBGHHCEEJJDHLHBIHNQPKA....',
-        '...AMMNHMBFFFLDFLKFEIJLDLHHDGHMNNOA....',
-        '...DAMMHHAFEFGLFHJGIGJILFHHJEAHOOANB...',
-        '...AAKMHHBDEGJFLJJIFFILIJHJIFAHQHAAA...',
-        '...ANAKKHBEEDFJGJIIGGGLJIJLFDHHQA......',
-        '....DAHMMHCDEIFJJJFGBEEGJJGJACKNOA.....',
-        '......AMHHAEEEIJIIIFFFEFJIJFAHMDAA.....',
-        '......CAKMHADEFIDGIIIJJJJGFEHHHA.......',
-        '.....ANAAKEHDDDFIFFFEEILIJGBHMNA.......',
-        '......A.AKHADFEIIFDBCCCCGFDAHAB........',
-        '........DAHADEDIDGJLLNNLJGDEA.A........',
-        '........AABADEFEGIFEFFFGGEAHA..........',
-        '.........A.ADCFDGEFDDDDFIB.A...........',
-        '...........ADCEFDGIFEFGGFA.............',
-        '............BDBECFGIEJEGE..............',
-        '.............AADCFDGEEGEA..............',
-        '...............ADCEE..AA...............',
-        '.................A..AA.................',
-        '.......................................'
-    ];
-    const MOM_PAL = [
-        0x020101, 0x090403, 0x1c100b, 0x2d1b11, 0x442819, 0x55311e, 0x673e26, 0x594d44,
-        0x74462b, 0x8a593a, 0x72675f, 0x9a7054, 0x8b8075, 0x988d82, 0xa69b91, 0xb4a99e,
-        0xbbb1a6, 0xd6cdc3
-    ];
-    mk('momHead', MOM_MAP[0].length * 2, MOM_MAP.length * 2, g => MOM_MAP.forEach((row, y) => [...row].forEach((ch, x) => {
-        if (ch === '.') return;
-        g.fillStyle(MOM_PAL[PAL_KEYS.indexOf(ch)]); g.fillRect(x * 2, y * 2, 2, 2);
-    })));
+    crew('victimE', 'crewSound', ['boom', 'badge']);        // sonidista (ya trae audífonos)
+    crew('victimC', 'crewCamera', ['cam', 'badge']);        // camarógrafo
+    crew('victimI', 'crewDirector', ['beret', 'megaphone']); // director
+    crew('victimG', 'crewClapper', ['clapper']);            // claquetista
+    crew('victimD', 'crewGaffer', ['reflector', 'badge']);  // luminotécnico
+    crew('victimB', 'crewActor', ['fakeBlood']);            // actor con sangre falsa
+    crew('victimF', 'crewScout', ['photo']);                // buscadora de locaciones
+    crew('victimA', 'crewMakeup', ['palette', 'badge']);    // maquilladora
+    crew('victimH', 'crewProducer', ['walkie', 'badge']);   // productora
 
     // ---------- Escenario: local de comida rápida con baño sucio ----------
     const OLF = 0x140a0c;
@@ -1655,7 +1780,7 @@ function generateTextures(scene) {
         });
         g.fillStyle(0x0d0d0d); g.fillRect(12, 40, 22, 10); g.fillStyle(0x2a1208, 0.6); g.fillEllipse(24, 52, 14, 4);
     });
-    // ---------- Escenario: parque infantil de noche con el food truck "Clown Cafe" ----------
+    // ---------- Escenario: Parque El Arbolito de noche, con el carrito de salchipapas ----------
     // Pasto oscuro, una mata por casilla
     const grass = (key, base, seed) => mk(key, T, T, g => {
         tile(g, base, 0x0a1008);
@@ -1674,7 +1799,7 @@ function generateTextures(scene) {
     });
     slab('parkSlabA', 0x2a2a2e); slab('parkSlabB', 0x242428);
 
-    // Food truck "Clown Cafe" (convertido de la imagen de referencia, ocupa 2 casillas)
+    // Carrito de salchipapas (food truck convertido de la imagen de referencia, ocupa 2 casillas)
     const TRUCK_MAP = [
         '.............................................................................BBA............................................',
         '...................................................................B..BJMMJAGYYMF...........................................',
@@ -1855,510 +1980,7 @@ function generateTextures(scene) {
         g.fillStyle(0xc2172f); [[26, 38], [46, 40], [36, 22], [14, 30]].forEach(([x, y]) => g.fillCircle(x, y, 2));
     });
 
-    // ---------- Escenario: vestidor de gimnasio de preparatoria (lockers y regaderas) ----------
-    // Piso de vestidor: losetas de resina oscura con motas
-    const gymFloor = (key, base, seed) => mk(key, T, T, g => {
-        tile(g, base, 0x0b0c0e);
-        g.fillStyle(0x3a3d44, 0.7);
-        for (let i = 0; i < 14; i++) g.fillRect(6 + ((i * 29 + seed * 13) % 50), 6 + ((i * 41 + seed * 7) % 50), 2, 2);
-        g.fillStyle(0x000000, 0.25); g.fillEllipse(20 + seed * 3, 44, 18, 6);
-    });
-    gymFloor('lrFloorA', 0x1e2026, 0); gymFloor('lrFloorB', 0x24262d, 4);
-    // Piso de regaderas: azulejo mojado con reflejos y coladera
-    const showerFloor = (key, base, drain) => mk(key, T, T, g => {
-        tile(g, base, 0x0a1014);
-        g.fillStyle(0x6a9ab0, 0.18); g.fillEllipse(22, 22, 20, 6); g.fillEllipse(44, 44, 14, 4);
-        if (drain) { g.fillStyle(0x6a737d); g.fillCircle(32, 32, 7); g.lineStyle(1, 0x1a1c20); g.lineBetween(26, 32, 38, 32); g.lineBetween(32, 26, 32, 38); }
-    });
-    showerFloor('lrShowerA', 0x1a252c, false); showerFloor('lrShowerB', 0x16212a, true);
-
-    // Lockers metálicos rojos: dos puertas por casilla, con rejillas y candado
-    const locker = (key, open) => mk(key, T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(4, 6, 60, 58);
-        g.fillStyle(0x5a0e16); g.fillRect(2, 2, 60, 60);
-        [0, 1].forEach(i => {
-            const x = 4 + i * 29;
-            if (open && i === 1) {
-                g.fillStyle(0x0a0c10); g.fillRect(x, 4, 27, 56);
-                g.fillStyle(0x2f5aa8); g.fillRect(x + 6, 14, 15, 20); g.fillStyle(0xf0f0f0); g.fillRect(x + 10, 18, 7, 8);
-                g.fillStyle(0x9aa2aa); g.fillRect(x + 2, 40, 23, 3);
-                g.fillStyle(0xa8142a); g.fillRect(x + 22, 4, 6, 56); g.lineStyle(2, 0x0a0c10); g.strokeRect(x + 22, 4, 6, 56);
-                return;
-            }
-            g.fillStyle(0xa8142a); g.fillRect(x, 4, 27, 56);
-            g.fillStyle(0xd83a4a); g.fillRect(x, 4, 27, 3);
-            g.fillStyle(0x0a0c10); for (let k = 0; k < 4; k++) g.fillRect(x + 6, 9 + k * 4, 15, 2);
-            g.fillStyle(0x9aa2aa); g.fillRect(x + 20, 30, 4, 10);
-            g.fillStyle(0x0a0c10); for (let k = 0; k < 3; k++) g.fillRect(x + 6, 46 + k * 4, 15, 2);
-            g.lineStyle(2, 0x0a0c10); g.strokeRect(x, 4, 27, 56);
-        });
-        if (!open) {
-            g.fillStyle(0xc9d3da); g.fillRoundedRect(23, 38, 6, 7, 1); g.lineStyle(1.5, 0xc9d3da); g.strokeCircle(26, 37, 2.5);
-            g.fillStyle(0xf0f0f0, 0.85); g.fillRect(38, 22, 10, 6);
-        }
-        g.lineStyle(3, OLF); g.strokeRect(2, 2, 60, 60);
-    });
-    locker('lrLocker', false); locker('lrLockerOpen', true);
-    // Banca larga de madera entre lockers (cruza 2 casillas en vertical)
-    const lrBench = (key, top) => mk(key, T, T, g => {
-        const y0 = top ? 8 : 0, h = top ? T - 8 : T - 8;
-        g.fillStyle(0x000000, 0.35); g.fillRect(22, y0 + 4, 26, h);
-        g.fillStyle(0x3a3f46); g.fillRect(24, top ? 14 : 44, 18, 6);
-        g.fillStyle(0xa06a32); g.fillRect(20, y0, 24, h); g.lineStyle(3, OLF); g.strokeRect(20, y0, 24, h);
-        g.lineStyle(1, 0x6a4422); g.lineBetween(28, y0 + 2, 28, y0 + h - 2); g.lineBetween(36, y0 + 2, 36, y0 + h - 2);
-        g.fillStyle(0xffffff, 0.12); g.fillRect(22, y0 + 2, 4, h - 4);
-        if (!top) { g.fillStyle(0xe8e8e0); g.fillRoundedRect(16, 14, 32, 18, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(16, 14, 32, 18, 4); g.fillStyle(0xc2172f); g.fillRect(16, 26, 32, 3); }
-    });
-    lrBench('lrBenchTop', true); lrBench('lrBenchBot', false);
-    // Bebedero de acero contra la pared
-    mk('lrFountain', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(10, 6, 48, 46);
-        g.fillStyle(0x9aa6b0); g.fillRoundedRect(8, 2, 48, 44, 6); g.lineStyle(3, OLF); g.strokeRoundedRect(8, 2, 48, 44, 6);
-        g.fillStyle(0x5a646e); g.fillEllipse(32, 24, 32, 22); g.fillStyle(0x3a4450); g.fillCircle(32, 26, 4);
-        g.fillStyle(0xd8e0e6); g.fillRect(40, 10, 6, 6); g.fillStyle(0x7fc8ff, 0.8); g.fillCircle(38, 20, 2);
-        g.fillStyle(0x6a737d); g.fillRect(26, 46, 12, 12);
-    });
-    // Carro de lona para la ropa sucia
-    mk('lrHamper', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(8, 10, 52, 50);
-        g.fillStyle(0x6a6e62); g.fillRect(6, 8, 52, 46); g.lineStyle(3, OLF); g.strokeRect(6, 8, 52, 46);
-        g.lineStyle(3, 0x9aa2aa); g.strokeRect(4, 6, 56, 6);
-        g.fillStyle(0xe8e8e0); g.fillEllipse(22, 10, 22, 10); g.fillStyle(0xc2172f); g.fillEllipse(40, 9, 18, 9);
-        g.fillStyle(0x2f5aa8); g.fillEllipse(32, 14, 16, 7);
-        g.fillStyle(0x1a1a1a); [[10, 58], [54, 58]].forEach(([x, y]) => g.fillCircle(x, y, 4));
-    });
-    // Rack de balones de básquetbol
-    mk('lrBallRack', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(6, 8, 56, 54);
-        g.lineStyle(3, 0x9aa2aa); g.strokeRect(4, 6, 56, 52); g.lineBetween(4, 32, 60, 32);
-        [[16, 19], [32, 19], [48, 19], [16, 45], [32, 45], [48, 45]].forEach(([x, y]) => {
-            g.fillStyle(0xd0602a); g.fillCircle(x, y, 9); g.lineStyle(2, OLF); g.strokeCircle(x, y, 9);
-            g.lineStyle(1.5, 0x3a1a08); g.lineBetween(x - 9, y, x + 9, y); g.lineBetween(x, y - 9, x, y + 9);
-        });
-    });
-    // Repisa con toallas dobladas
-    mk('lrTowels', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(6, 6, 56, 56);
-        g.fillStyle(0x6a4422); g.fillRect(4, 4, 56, 56); g.lineStyle(3, OLF); g.strokeRect(4, 4, 56, 56);
-        [[8, 8], [34, 8], [8, 34], [34, 34]].forEach(([x, y], i) => {
-            g.fillStyle(i === 3 ? 0x2f5aa8 : 0xe8e8e0); g.fillRoundedRect(x, y, 22, 22, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(x, y, 22, 22, 3);
-            g.lineStyle(1, 0x9a9a90); g.lineBetween(x + 2, y + 8, x + 20, y + 8); g.lineBetween(x + 2, y + 15, x + 20, y + 15);
-        });
-    });
-    // Báscula de consultorio
-    mk('lrScale', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(14, 40, 40, 22);
-        g.fillStyle(0x3a3f46); g.fillRect(12, 40, 40, 20); g.lineStyle(3, OLF); g.strokeRect(12, 40, 40, 20);
-        g.fillStyle(0x9aa6b0); g.fillRect(28, 6, 6, 36); g.lineStyle(2, OLF); g.strokeRect(28, 6, 6, 36);
-        g.fillStyle(0xd8e0e6); g.fillRect(14, 8, 36, 7); g.lineStyle(2, OLF); g.strokeRect(14, 8, 36, 7);
-        g.fillStyle(0x0d0d0d); for (let x = 16; x < 48; x += 4) g.fillRect(x, 9, 1, 3);
-        g.fillStyle(0xc2172f); g.fillRect(38, 7, 4, 9);
-    });
-    // Pila de maletas deportivas y tenis
-    mk('lrBags', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 44, 58, 34);
-        g.fillStyle(0x2f5aa8); g.fillRoundedRect(4, 26, 40, 26, 10); g.lineStyle(3, OLF); g.strokeRoundedRect(4, 26, 40, 26, 10);
-        g.fillStyle(0xc2172f); g.fillRoundedRect(22, 10, 36, 24, 10); g.lineStyle(3, OLF); g.strokeRoundedRect(22, 10, 36, 24, 10);
-        g.lineStyle(2, 0x0a0a0a); g.lineBetween(26, 22, 54, 22); g.lineBetween(8, 38, 40, 38);
-        g.fillStyle(0xf0f0f0); g.fillRoundedRect(42, 44, 18, 9, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(42, 44, 18, 9, 4);
-    });
-    // Bote de basura del vestidor
-    mk('lrTrash', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 54, 42, 12);
-        g.fillStyle(0x4a4f58); g.fillRoundedRect(14, 12, 36, 44, 5); g.lineStyle(3, OLF); g.strokeRoundedRect(14, 12, 36, 44, 5);
-        g.fillStyle(0x2a2e34); g.fillEllipse(32, 12, 38, 10);
-        g.fillStyle(0xe8e8e0); g.fillRect(20, 4, 10, 9); g.fillStyle(0x2f5aa8); g.fillRect(34, 6, 9, 7);
-        g.lineStyle(2, 0xc9d3da); g.lineBetween(24, 26, 40, 26);
-    });
-    // Regadera: pared de azulejo al fondo, regadera goteando y cortina corrida a un lado
-    mk('lrShower', T, T, g => {
-        g.fillStyle(0x7a8a96); g.fillRect(0, 40, T, 24);
-        g.lineStyle(1, 0x3a4650); for (let x = 0; x <= T; x += 16) g.lineBetween(x, 40, x, T); g.lineBetween(0, 52, T, 52);
-        g.lineStyle(3, OLF); g.strokeRect(1, 40, T - 2, 23);
-        g.fillStyle(0x9aa2aa); g.fillRect(30, 26, 4, 16); g.fillStyle(0xc9d3da); g.fillEllipse(32, 26, 16, 8); g.lineStyle(2, OLF); g.strokeEllipse(32, 26, 16, 8);
-        g.fillStyle(0x7fc8ff, 0.85); [[28, 16], [34, 10], [38, 18], [31, 4]].forEach(([x, y]) => g.fillRect(x, y, 2, 4));
-        g.fillStyle(0xe8e8e0); g.fillRect(2, 0, 12, 42); g.lineStyle(2, OLF); g.strokeRect(2, 0, 12, 42);
-        g.lineStyle(1, 0x9a9a90); [6, 10].forEach(x => g.lineBetween(x, 2, x, 40));
-        g.fillStyle(0x9aa2aa); g.fillRect(0, 0, T, 3);
-    });
-    // Muro bajo de azulejo entre regaderas, con toallas colgadas
-    mk('lrTileWall', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(4, 8, 60, 56);
-        g.fillStyle(0x3a4650); g.fillRect(2, 4, 60, 56);
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle((i + j) % 2 ? 0x8a9aa6 : 0x7a8a96); g.fillRect(3 + i * 15, 5 + j * 14, 13, 12); }
-        g.lineStyle(3, OLF); g.strokeRect(2, 4, 60, 56);
-        g.fillStyle(0x9aa2aa); g.fillRect(14, 14, 36, 3);
-        g.fillStyle(0xe8e8e0); g.fillRect(16, 16, 14, 26); g.lineStyle(2, OLF); g.strokeRect(16, 16, 14, 26);
-        g.fillStyle(0x2f5aa8); g.fillRect(34, 16, 14, 22); g.lineStyle(2, OLF); g.strokeRect(34, 16, 14, 22);
-        g.fillStyle(0xc2172f); g.fillRect(34, 32, 14, 3);
-    });
-
-    // ---------- Escenario: centro comercial moderno (blanco, vidrio y luz) con decoración navideña ----------
-    // Paleta blanca del centro comercial; el piso es piedra gris claro pulida, más oscura que los muebles blancos
-    const MW = 0xf1f3f5, MG = 0xd3d7dc, MS = 0xa9afb6;
-    const mallFloor = (key, base, seed) => mk(key, T, T, g => {
-        tile(g, base, 0x34363b);
-        g.fillStyle(0xffffff, 0.1); g.fillTriangle(8 + seed, 8, 28 + seed, 8, 8, 32);
-        g.fillStyle(0xffffff, 0.05); g.fillRect(4, 4, T - 8, 2);
-        g.lineStyle(1, 0x55585e, 0.7); g.lineBetween(16, 46 - seed, 34, 54 - seed);
-    });
-    mallFloor('xmFloorA', 0x6a6d73, 0); mallFloor('xmFloorB', 0x63666c, 6);
-    // Alfombra roja del área de Santa con copos tenues
-    const carpet = (key, base, seed) => mk(key, T, T, g => {
-        tile(g, base, 0x14040a);
-        g.lineStyle(1.5, 0xffffff, 0.14);
-        [[18 + seed, 20], [44 - seed, 42]].forEach(([x, y]) => {
-            for (let a = 0; a < 3; a++) { const ang = a * Math.PI / 3; g.lineBetween(x - Math.cos(ang) * 6, y - Math.sin(ang) * 6, x + Math.cos(ang) * 6, y + Math.sin(ang) * 6); }
-        });
-    });
-    carpet('xmCarpetA', 0x4a0c16, 0); carpet('xmCarpetB', 0x420a14, 6);
-
-    // Tiendas: fachada blanca, vitrina de vidrio, letrero luminoso y guirnalda
-    const store = (key, neon, drawItems) => mk(key, T, T, g => {
-        g.fillStyle(0x000000, 0.35); g.fillRect(3, 6, 61, 58);
-        g.fillStyle(MW); g.fillRect(0, 0, T, 58); g.lineStyle(3, OLF); g.strokeRect(1, 1, T - 2, 57);
-        g.fillStyle(MG); g.fillRect(2, 14, T - 4, 2);
-        g.fillStyle(neon); g.fillRect(14, 6, 36, 4);
-        g.fillStyle(0xbcd4e2); g.fillRect(5, 18, 54, 37);
-        drawItems(g);
-        g.fillStyle(0xffffff, 0.35); g.fillTriangle(7, 20, 20, 20, 7, 40);
-        g.lineStyle(2, MS); g.strokeRect(5, 18, 54, 37); g.lineBetween(32, 18, 32, 55);
-        g.lineStyle(3, 0x1f6a34); g.beginPath(); g.moveTo(4, 17); g.lineTo(18, 21); g.lineTo(32, 17); g.lineTo(46, 21); g.lineTo(60, 17); g.strokePath();
-        [[11, 19, 0xc2172f], [25, 19, 0xc2172f], [39, 19, 0xc2172f], [53, 19, 0xc2172f]].forEach(([x, y, c]) => { g.fillStyle(c); g.fillCircle(x, y, 1.8); });
-    });
-    store('xmShopFashion', 0xff4fa0, g => {
-        [[16, 0x23262e], [46, 0xc2172f]].forEach(([x, c]) => {
-            g.fillStyle(MW); g.fillCircle(x, 27, 4); g.lineStyle(1.5, MS); g.strokeCircle(x, 27, 4);
-            g.fillStyle(c); g.fillTriangle(x - 8, 50, x + 8, 50, x, 31); g.fillStyle(MS); g.fillRect(x - 1, 50, 2, 4);
-        });
-    });
-    store('xmShopTech', 0x4ab8ff, g => {
-        g.fillStyle(MW); g.fillRect(7, 44, 22, 3);
-        g.fillStyle(0x23262e); g.fillRect(9, 31, 18, 12); g.fillStyle(0x4a8ad8); g.fillRect(10, 32, 16, 10);
-        [38, 46, 54].forEach((x, i) => { g.fillStyle(0x23262e); g.fillRoundedRect(x - 3, 30 + i, 7, 13, 1); g.fillStyle(i === 1 ? 0xc2172f : 0x9fd3ff); g.fillRect(x - 2, 32 + i, 5, 9); });
-        g.fillStyle(MW); g.fillRect(34, 46, 24, 3);
-    });
-    store('xmShopShoes', 0x3a9a4a, g => {
-        g.fillStyle(MW); g.fillRect(6, 35, 52, 2); g.fillRect(6, 49, 52, 2);
-        [[14, 30, MW], [30, 30, 0xc2172f], [46, 30, 0x23262e], [22, 44, 0x4a8ad8], [40, 44, MW]].forEach(([x, y, c]) => {
-            g.fillStyle(c); g.fillRoundedRect(x - 6, y, 12, 5, 2); g.lineStyle(1, OLF); g.strokeRoundedRect(x - 6, y, 12, 5, 2);
-        });
-    });
-    // Mostrador de información: curva blanca que cruza 2 casillas en vertical
-    const infoDesk = (key, top) => mk(key, T, T, g => {
-        g.fillStyle(0x000000, 0.35); g.fillRect(14, top ? 10 : 0, 42, top ? 54 : 56);
-        g.fillStyle(MW);
-        if (top) { g.fillRoundedRect(12, 6, 40, 58, { tl: 20, tr: 20, bl: 0, br: 0 }); g.lineStyle(3, OLF); g.strokeRoundedRect(12, 6, 40, 58, { tl: 20, tr: 20, bl: 0, br: 0 }); }
-        else { g.fillRoundedRect(12, 0, 40, 56, { tl: 0, tr: 0, bl: 20, br: 20 }); g.lineStyle(3, OLF); g.strokeRoundedRect(12, 0, 40, 56, { tl: 0, tr: 0, bl: 20, br: 20 }); }
-        g.fillStyle(MG); g.fillRect(18, top ? 18 : 0, 6, top ? 46 : 44);
-        g.fillStyle(0x4ab8ff, 0.8); g.fillRect(46, top ? 16 : 0, 3, top ? 48 : 46);
-        if (top) {
-            g.fillStyle(0x23262e); g.fillRect(28, 22, 14, 10); g.fillStyle(0x9fd3ff); g.fillRect(29, 23, 12, 8);
-            g.fillStyle(0x2f6ac8); g.fillCircle(35, 46, 8); g.fillStyle(MW); g.fillCircle(35, 42, 1.8); g.fillRect(34, 45, 2.5, 6);
-        } else {
-            g.fillStyle(0xc2172f); g.fillRect(28, 14, 12, 10); g.fillStyle(MW); g.fillRect(33, 14, 2, 10); g.fillRect(28, 18, 12, 2);
-            g.fillStyle(MS); g.fillRect(28, 32, 12, 2); g.fillRect(28, 37, 8, 2);
-            g.lineStyle(3, 0x1f6a34); g.lineBetween(14, 50, 50, 50);
-            g.fillStyle(0xc2172f); [20, 32, 44].forEach(x => g.fillCircle(x, 50, 2));
-        }
-    });
-    infoDesk('xmInfoTop', true); infoDesk('xmInfoBot', false);
-    // Directorio digital
-    mk('xmDirectory', T, T, g => {
-        g.fillStyle(0x000000, 0.35); g.fillRect(16, 8, 38, 56);
-        g.fillStyle(MW); g.fillRoundedRect(14, 4, 36, 54, 4); g.lineStyle(3, OLF); g.strokeRoundedRect(14, 4, 36, 54, 4);
-        g.fillStyle(0x0d1a2a); g.fillRect(18, 9, 28, 38);
-        g.fillStyle(0x4a8ad8); g.fillRect(20, 11, 11, 8); g.fillStyle(0x3a9a4a); g.fillRect(33, 11, 11, 14); g.fillStyle(0xc2172f); g.fillRect(20, 21, 11, 10);
-        g.fillStyle(0x6a737d); g.fillRect(33, 27, 11, 10); g.fillRect(20, 33, 24, 4);
-        g.fillStyle(0xff1f3d); g.fillCircle(26, 26, 2.5);
-        g.fillStyle(MW); g.fillRect(20, 40, 24, 4);
-        g.fillStyle(MS); g.fillRect(22, 58, 20, 4);
-    });
-    // Banca blanca con bolsas de compras
-    mk('xmBench', T, T, g => {
-        g.fillStyle(0x000000, 0.35); g.fillRect(6, 26, 56, 28);
-        g.fillStyle(MS); g.fillRect(10, 38, 5, 14); g.fillRect(49, 38, 5, 14);
-        g.fillStyle(MW); g.fillRoundedRect(4, 28, 56, 12, 5); g.lineStyle(3, OLF); g.strokeRoundedRect(4, 28, 56, 12, 5);
-        g.fillStyle(MG); g.fillRect(8, 36, 48, 2);
-        g.fillStyle(0x23262e); g.fillRect(8, 10, 16, 20); g.lineStyle(2, OLF); g.strokeRect(8, 10, 16, 20);
-        g.lineStyle(2, MS); g.beginPath(); g.arc(16, 10, 4, Math.PI, 0); g.strokePath();
-        g.fillStyle(0xff4fa0); g.fillRect(12, 16, 8, 2);
-        g.fillStyle(0xc2172f); g.fillRect(36, 14, 16, 16); g.lineStyle(2, OLF); g.strokeRect(36, 14, 16, 16);
-        g.fillStyle(MW); g.fillRect(42, 14, 3, 16);
-    });
-    // Columna blanca con pantalla de oferta navideña
-    mk('xmAdColumn', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillCircle(35, 35, 25);
-        g.fillStyle(MW); g.fillCircle(32, 32, 24); g.lineStyle(3, OLF); g.strokeCircle(32, 32, 24);
-        g.fillStyle(MG); g.fillCircle(32, 32, 19);
-        g.fillStyle(0x0a0a0d); g.fillRoundedRect(13, 17, 38, 28, 3);
-        g.fillStyle(0xc2172f); g.fillRect(15, 19, 34, 24);
-        g.fillStyle(MW); g.fillRect(19, 23, 26, 4); g.fillRect(23, 30, 18, 7);
-        g.fillStyle(0xc2172f); g.fillRect(28, 31, 3, 5); g.fillRect(34, 31, 3, 5);
-        g.lineStyle(1.5, MW, 0.8); g.lineBetween(17, 40, 23, 40); g.lineBetween(41, 40, 47, 40);
-    });
-    // Maceta blanca con arbolito y luces
-    mk('xmPlanter', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 56, 46, 12);
-        g.fillStyle(MW); g.fillRoundedRect(16, 40, 32, 20, 6); g.lineStyle(3, OLF); g.strokeRoundedRect(16, 40, 32, 20, 6);
-        g.fillStyle(MG); g.fillRect(18, 52, 28, 3);
-        g.fillStyle(0x4a2e1a); g.fillRect(30, 26, 4, 16);
-        [[32, 18, 14], [22, 24, 9], [42, 24, 9]].forEach(([x, y, r]) => { g.fillStyle(0x2f6a3a); g.fillCircle(x, y, r); g.lineStyle(2, OLF); g.strokeCircle(x, y, r); });
-        g.fillStyle(0x4a8a4a); g.fillCircle(30, 14, 6);
-        g.fillStyle(0xfff0f0); [[22, 20], [30, 10], [40, 18], [36, 26], [26, 28], [44, 26], [18, 26]].forEach(([x, y]) => g.fillCircle(x, y, 1.6));
-    });
-    // Kiosco blanco de accesorios con un mini árbol
-    mk('xmKiosk', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(8, 12, 54, 50);
-        g.fillStyle(MW); g.fillRoundedRect(4, 20, 56, 38, 10); g.lineStyle(3, OLF); g.strokeRoundedRect(4, 20, 56, 38, 10);
-        g.fillStyle(MG); g.fillRoundedRect(10, 26, 44, 26, 6);
-        [[14, 30], [24, 30], [34, 30], [14, 40], [24, 40], [34, 40]].forEach(([x, y], i) => {
-            g.fillStyle([0xff4fa0, 0x4a8ad8, 0x23262e, 0x3a9a4a, 0xc2172f, MS][i]); g.fillRoundedRect(x, y, 7, 9, 2);
-        });
-        g.fillStyle(0x1f6a34); g.fillTriangle(42, 48, 54, 48, 48, 30); g.fillStyle(0xc2172f); g.fillCircle(46, 42, 1.6); g.fillStyle(MW); g.fillCircle(50, 38, 1.6);
-        g.fillStyle(MW); g.fillRect(14, 6, 36, 6); g.lineStyle(2, OLF); g.strokeRect(14, 6, 36, 6); g.fillStyle(0x4ab8ff); g.fillRect(18, 8, 28, 2);
-        g.lineStyle(2, MS); g.lineBetween(16, 12, 16, 20); g.lineBetween(48, 12, 48, 20);
-    });
-    // Kiosco de café blanco con madera clara
-    mk('xmCoffee', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(6, 10, 56, 54);
-        g.fillStyle(MW); g.fillRoundedRect(4, 22, 56, 36, 8); g.lineStyle(3, OLF); g.strokeRoundedRect(4, 22, 56, 36, 8);
-        g.fillStyle(0xb88a5a); g.fillRect(4, 46, 56, 6);
-        g.fillStyle(MS); g.fillRect(10, 28, 18, 16); g.lineStyle(2, OLF); g.strokeRect(10, 28, 18, 16);
-        g.fillStyle(0x23262e); g.fillRect(14, 31, 10, 6); g.fillStyle(0xc2172f); g.fillCircle(19, 40, 2);
-        [36, 44, 52].forEach((x, i) => { g.fillStyle(i === 1 ? 0xc2172f : MW); g.fillRect(x - 3, 32, 7, 10); g.lineStyle(1, OLF); g.strokeRect(x - 3, 32, 7, 10); g.fillStyle(0x6a4422); g.fillRect(x - 3, 35, 7, 3); });
-        g.fillStyle(MW); g.fillRect(12, 4, 40, 14); g.lineStyle(2, OLF); g.strokeRect(12, 4, 40, 14);
-        g.fillStyle(0x6a4422); g.fillCircle(22, 11, 4); g.fillStyle(MS); g.fillRect(30, 9, 16, 3);
-    });
-    // Cajero automático blanco
-    mk('xmATM', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(14, 8, 40, 56);
-        g.fillStyle(MW); g.fillRoundedRect(12, 4, 40, 56, 4); g.lineStyle(3, OLF); g.strokeRoundedRect(12, 4, 40, 56, 4);
-        g.fillStyle(0x0a1a2a); g.fillRect(18, 10, 28, 18); g.fillStyle(0x3a9a4a); g.fillRect(20, 12, 24, 3); g.fillStyle(0x4a8ad8); g.fillRect(20, 18, 16, 6);
-        g.fillStyle(MS); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) g.fillRect(20 + i * 6, 32 + j * 5, 4, 3);
-        g.fillStyle(0x23262e); g.fillRect(40, 34, 6, 2); g.fillRect(22, 50, 20, 3);
-        g.fillStyle(0x2f6ac8); g.fillRect(12, 4, 40, 4);
-    });
-    // Estación de reciclaje blanca con tapas de color
-    mk('xmRecycle', T, T, g => {
-        g.fillStyle(0x000000, 0.35); g.fillRect(6, 16, 56, 46);
-        [[4, 0x2f6ac8], [23, 0x3a9a4a], [42, 0x6a737d]].forEach(([x, c]) => {
-            g.fillStyle(MW); g.fillRoundedRect(x, 14, 18, 44, 3); g.lineStyle(3, OLF); g.strokeRoundedRect(x, 14, 18, 44, 3);
-            g.fillStyle(c); g.fillRect(x + 1, 14, 16, 8); g.fillStyle(0x0d0d0d); g.fillRect(x + 4, 17, 10, 2);
-            g.lineStyle(2, c); g.strokeCircle(x + 9, 38, 4);
-        });
-    });
-    // Máquina de garra blanca con peluches
-    mk('xmClaw', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(8, 8, 54, 56);
-        g.fillStyle(MW); g.fillRect(6, 4, 52, 58); g.lineStyle(3, OLF); g.strokeRect(6, 4, 52, 58);
-        g.fillStyle(0xbcd4e2); g.fillRect(10, 12, 44, 30);
-        g.lineStyle(2, MS); g.lineBetween(32, 12, 32, 22); g.lineBetween(28, 22, 36, 22); g.lineBetween(28, 22, 26, 27); g.lineBetween(36, 22, 38, 27);
-        [[16, 38, 0x8a5a2a], [26, 38, 0xff4fa0], [38, 37, 0x4a8ad8], [48, 38, 0xc2172f]].forEach(([x, y, c]) => { g.fillStyle(c); g.fillCircle(x, y, 4.5); });
-        g.fillStyle(0xffffff, 0.35); g.fillRect(12, 14, 6, 26);
-        g.fillStyle(MG); g.fillRect(10, 46, 44, 12); g.fillStyle(0xff4fa0); g.fillCircle(42, 52, 3); g.fillStyle(0x23262e); g.fillRect(18, 48, 3, 7);
-        g.fillStyle(0xff4fa0); g.fillRect(14, 6, 36, 4);
-    });
-    // Árbol de Navidad con esferas, guirnalda y estrella plateada
-    mk('xmTree', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 56, 54, 14);
-        g.fillStyle(0x4a2e1a); g.fillRect(29, 50, 6, 10);
-        [[32, 4, 14, 22], [32, 14, 20, 36], [32, 24, 26, 50]].forEach(([x, top, hw, bottom]) => {
-            g.fillStyle(0x1f6a34); g.fillTriangle(x - hw, bottom, x + hw, bottom, x, top);
-            g.lineStyle(3, OLF); g.strokeTriangle(x - hw, bottom, x + hw, bottom, x, top);
-            g.fillStyle(0x2f8a44); g.fillTriangle(x - hw + 6, bottom - 3, x, bottom - 3, x, top + 6);
-        });
-        g.lineStyle(2, 0xf0f0f0, 0.8); g.lineBetween(20, 30, 40, 24); g.lineBetween(14, 44, 46, 36);
-        [[24, 22, 0xc2172f], [38, 30, 0x4a8ad8], [22, 38, 0xf0f0f0], [42, 44, 0xc2172f], [30, 46, 0x4a8ad8], [32, 16, 0xc2172f]]
-            .forEach(([x, y, c]) => { g.fillStyle(c); g.fillCircle(x, y, 2.8); });
-        g.fillStyle(0xe6edf2); g.fillTriangle(27, 6, 37, 6, 32, -2); g.fillTriangle(27, 2, 37, 2, 32, 10);
-        g.fillStyle(0xc2172f); g.fillRect(40, 52, 12, 9); g.fillStyle(0x3a9a4a); g.fillRect(12, 53, 11, 8);
-    });
-    // Sillón de Santa: respaldo alto de terciopelo rojo con piel blanca, gorro y costal
-    mk('xmSanta', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 56, 56, 14);
-        g.fillStyle(0x8e1622); g.fillRoundedRect(12, 2, 40, 34, { tl: 18, tr: 18, bl: 2, br: 2 });
-        g.lineStyle(3, OLF); g.strokeRoundedRect(12, 2, 40, 34, { tl: 18, tr: 18, bl: 2, br: 2 });
-        g.lineStyle(3, 0xf0f0f0); g.strokeRoundedRect(16, 6, 32, 28, { tl: 14, tr: 14, bl: 2, br: 2 });
-        g.fillStyle(0xa81c2a); g.fillRoundedRect(8, 30, 48, 20, 6); g.lineStyle(3, OLF); g.strokeRoundedRect(8, 30, 48, 20, 6);
-        g.fillStyle(0xf0f0f0); g.fillRoundedRect(4, 26, 12, 22, 5); g.fillRoundedRect(48, 26, 12, 22, 5);
-        g.lineStyle(2, OLF); g.strokeRoundedRect(4, 26, 12, 22, 5); g.strokeRoundedRect(48, 26, 12, 22, 5);
-        g.fillStyle(0x4a2e1a); g.fillRect(12, 50, 5, 10); g.fillRect(47, 50, 5, 10);
-        g.fillStyle(0xc2172f); g.fillTriangle(24, 42, 40, 42, 36, 30); g.fillStyle(0xf0f0f0); g.fillRect(23, 41, 18, 4); g.fillCircle(36, 30, 3);
-        g.fillStyle(0x8a6a4a); g.fillEllipse(54, 54, 16, 12); g.lineStyle(2, OLF); g.strokeEllipse(54, 54, 16, 12);
-    });
-
-    // ---------- Escenario: carpa de circo abandonada (horror) ----------
-    // Piso de tierra con paja vieja
-    const dirt = (key, base, seed) => mk(key, T, T, g => {
-        tile(g, base, 0x0c0806);
-        g.lineStyle(1.5, 0x4a3a1e, 0.8);
-        for (let i = 0; i < 7; i++) {
-            const x = 8 + ((i * 23 + seed * 11) % 46), y = 10 + ((i * 37 + seed * 7) % 42);
-            g.lineBetween(x, y, x + 7, y - 2 + (i % 3));
-        }
-        g.fillStyle(0x000000, 0.25); g.fillEllipse(22 + seed * 2, 42, 18, 8);
-    });
-    dirt('ccFloorA', 0x231a13, 0); dirt('ccFloorB', 0x1e1610, 5);
-    // Pista del circo: aserrín rojizo con manchas oscuras
-    const ring = (key, base, seed) => mk(key, T, T, g => {
-        tile(g, base, 0x100404);
-        g.fillStyle(0x5a1a12, 0.5); for (let i = 0; i < 10; i++) g.fillRect(8 + ((i * 29 + seed * 13) % 48), 8 + ((i * 41 + seed * 5) % 48), 2, 1.5);
-        g.fillStyle(0x1a0404, 0.55); g.fillEllipse(40 - seed * 3, 24 + seed * 2, 16, 9); g.fillCircle(18, 46, 3);
-    });
-    ring('ccRingA', 0x3a1410, 0); ring('ccRingB', 0x32110d, 4);
-
-    // Lona de la carpa contra la pared: rayas desteñidas, rasgada y con manchas
-    mk('ccTentWall', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(2, 6, 62, 58);
-        g.fillStyle(0x2a0a10); g.fillRect(0, 0, T, 60);
-        for (let x = 0; x < T; x += 16) { g.fillStyle(0x7a1420); g.fillRect(x, 0, 8, 60); g.fillStyle(0xb8ad94); g.fillRect(x + 8, 0, 8, 60); }
-        g.fillStyle(0x3a2a14, 0.45); g.fillRect(0, 36, T, 24);
-        g.fillStyle(0x0a0606); g.fillTriangle(20, 60, 34, 60, 28, 30); g.fillTriangle(44, 0, 52, 0, 48, 16);
-        g.fillStyle(0x6a0a12, 0.85); g.fillCircle(12, 22, 4); g.fillRect(11, 22, 2, 14); g.fillCircle(12, 36, 1.8);
-        g.lineStyle(3, OLF); g.strokeRect(1, 1, T - 2, 59);
-        g.lineStyle(2, 0x6a5a3a); g.lineBetween(0, 58, T, 58);
-    });
-    // Tambor-pedestal de circo, oxidado
-    mk('ccDrum', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 52, 50, 16);
-        g.fillStyle(0x6a1018); g.fillRect(12, 22, 40, 28); g.lineStyle(3, OLF); g.strokeRect(12, 22, 40, 28);
-        g.lineStyle(2, 0xb8ad94); for (let i = 0; i < 4; i++) g.lineBetween(14 + i * 10, 24, 22 + i * 10, 48);
-        g.fillStyle(0x8a5a2a); g.fillRect(12, 22, 40, 4); g.fillRect(12, 46, 40, 4);
-        g.fillStyle(0xb8ad94); g.fillEllipse(32, 22, 40, 14); g.lineStyle(3, OLF); g.strokeEllipse(32, 22, 40, 14);
-        g.fillStyle(0x5a3a1a, 0.6); g.fillEllipse(26, 22, 14, 5); g.fillStyle(0x6a0a12, 0.8); g.fillCircle(38, 21, 3);
-    });
-    // Caja de utilería con letrero de peligro
-    mk('ccCrate', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(8, 10, 54, 52);
-        g.fillStyle(0x5a3a22); g.fillRect(4, 6, 54, 52); g.lineStyle(3, OLF); g.strokeRect(4, 6, 54, 52);
-        g.lineStyle(3, 0x3a2414); g.lineBetween(6, 8, 56, 56); g.lineBetween(56, 8, 6, 56);
-        g.fillStyle(0xd8d0c0); g.fillRect(14, 24, 34, 14); g.lineStyle(2, OLF); g.strokeRect(14, 24, 34, 14);
-        g.fillStyle(0xc2172f); for (let i = 0; i < 5; i++) g.fillRect(17 + i * 6, 28, 4, 6);
-        g.fillStyle(0x0a0606); g.fillTriangle(48, 58, 58, 58, 56, 46);
-    });
-    // Jaula de león rota (2 casillas)
-    mk('ccCage', 128, 64, g => {
-        g.fillStyle(0x000000, 0.5); g.fillRect(8, 10, 118, 52);
-        g.fillStyle(0x3a1a10); g.fillRect(4, 44, 120, 12); g.lineStyle(3, OLF); g.strokeRect(4, 44, 120, 12);
-        g.fillStyle(0x140a08); g.fillRect(8, 10, 112, 34);
-        g.lineStyle(4, 0x6a5a4a);
-        for (let x = 14; x < 120; x += 12) { if (x === 62 || x === 74) continue; g.lineBetween(x, 10, x, 44); }
-        g.lineBetween(62, 10, 56, 30); g.lineBetween(74, 10, 82, 26);
-        g.fillStyle(0x7a1420); g.fillRect(4, 4, 120, 8); g.lineStyle(3, OLF); g.strokeRect(4, 4, 120, 8);
-        g.fillStyle(0x1a1a1a); [[18, 58], [110, 58]].forEach(([x, y]) => { g.fillCircle(x, y, 7); g.fillStyle(0x5a4a3a); g.fillCircle(x, y, 3); g.fillStyle(0x1a1a1a); });
-        g.fillStyle(0x6a0a12, 0.8); g.fillEllipse(96, 40, 18, 5); g.lineStyle(2, 0x6a0a12); g.lineBetween(30, 20, 36, 34); g.lineBetween(36, 20, 30, 34);
-    });
-    // Tablero de lanzar cuchillos con silueta (2 casillas)
-    mk('ccKnifeBoard', 128, 64, g => {
-        g.fillStyle(0x000000, 0.5); g.fillRect(10, 10, 116, 52);
-        g.fillStyle(0x6a4422); g.fillRect(6, 4, 116, 54); g.lineStyle(3, OLF); g.strokeRect(6, 4, 116, 54);
-        g.lineStyle(1, 0x4a2e1a); for (let y = 14; y < 58; y += 10) g.lineBetween(8, y, 120, y);
-        [[44, 0x7a1420], [44, 0xb8ad94], [44, 0x7a1420]].forEach(([x], i) => { g.fillStyle(i % 2 ? 0xb8ad94 : 0x7a1420); g.fillCircle(64, 31, 24 - i * 8); });
-        g.fillStyle(0x1a0a0a); g.fillCircle(64, 16, 6); g.fillRect(58, 22, 12, 22); g.fillRect(48, 24, 32, 5);
-        [[40, 12], [88, 18], [50, 46], [80, 44], [64, 6]].forEach(([x, y]) => {
-            g.fillStyle(0xc9d3da); g.fillRect(x - 1, y, 3, 8); g.fillStyle(0x1a1a1a); g.fillRect(x - 2, y - 6, 5, 6);
-        });
-        g.fillStyle(0x8a0f1e, 0.85); g.fillCircle(72, 30, 4); g.fillRect(71, 30, 2, 12); g.fillCircle(60, 40, 2.5);
-    });
-    // Barriles apilados
-    mk('ccBarrels', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 54, 56, 16);
-        [[20, 40], [44, 40], [32, 18]].forEach(([x, y]) => {
-            g.fillStyle(0x6a4422); g.fillEllipse(x, y, 24, 28); g.lineStyle(3, OLF); g.strokeEllipse(x, y, 24, 28);
-            g.lineStyle(2, 0x3a3f46); g.lineBetween(x - 11, y - 6, x + 11, y - 6); g.lineBetween(x - 11, y + 6, x + 11, y + 6);
-        });
-        g.fillStyle(0x6a0a12, 0.75); g.fillCircle(44, 46, 3);
-    });
-    // Poste central de la carpa con cuerdas (2 casillas en vertical)
-    const pole = (key, top) => mk(key, T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillRect(28, 0, 14, T);
-        g.lineStyle(2, 0x8a7a5a); if (top) { g.lineBetween(32, 6, 4, 60); g.lineBetween(32, 6, 60, 60); } else { g.lineBetween(32, 50, 6, 62); g.lineBetween(32, 50, 58, 62); }
-        g.fillStyle(0x6a4422); g.fillRect(26, top ? 4 : 0, 12, top ? 60 : 56); g.lineStyle(3, OLF); g.strokeRect(26, top ? 4 : 0, 12, top ? 60 : 56);
-        g.fillStyle(0x8a5a2a); g.fillRect(28, top ? 6 : 0, 3, top ? 58 : 54);
-        if (top) { g.fillStyle(0x7a1420); g.fillTriangle(38, 6, 38, 18, 54, 12); g.lineStyle(2, OLF); g.strokeTriangle(38, 6, 38, 18, 54, 12); }
-        else { g.fillStyle(0x3a3f46); g.fillRect(20, 52, 24, 8); g.lineStyle(2, OLF); g.strokeRect(20, 52, 24, 8); }
-    });
-    pole('ccPoleTop', true); pole('ccPoleBot', false);
-    // Muñeco de payaso tétrico sentado en un banquito
-    mk('ccDoll', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 56, 40, 10);
-        g.fillStyle(0x3a2414); g.fillRect(18, 44, 28, 6); g.fillRect(20, 50, 4, 10); g.fillRect(40, 50, 4, 10);
-        g.fillStyle(0x7a1420); g.fillRoundedRect(20, 28, 24, 18, 5); g.lineStyle(2, OLF); g.strokeRoundedRect(20, 28, 24, 18, 5);
-        g.fillStyle(0xb8ad94); [24, 32, 40].forEach(x => g.fillCircle(x, 28, 3.5));
-        g.fillStyle(0xe8e2d4); g.fillCircle(32, 18, 10); g.lineStyle(2, OLF); g.strokeCircle(32, 18, 10);
-        g.fillStyle(0x2a6a4a); g.fillCircle(22, 14, 5); g.fillCircle(42, 14, 5);
-        g.fillStyle(0x0d0d0d); g.fillCircle(28, 17, 2.5); g.fillCircle(36, 17, 2.5);
-        g.fillStyle(0xff1f3d); g.fillCircle(28, 17, 0.9); g.fillCircle(36, 17, 0.9); g.fillCircle(32, 21, 2.2);
-        g.lineStyle(2, 0x6a0a12); g.lineBetween(26, 24, 38, 24); g.lineBetween(26, 24, 24, 21); g.lineBetween(38, 24, 40, 21);
-        g.lineStyle(1.5, 0x1a1a1a); g.lineBetween(30, 8, 34, 14);
-    });
-    // Globos desinflados atados a una pesa
-    mk('ccBalloons', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 28, 8);
-        g.fillStyle(0x3a3f46); g.fillRect(24, 50, 16, 8); g.lineStyle(2, OLF); g.strokeRect(24, 50, 16, 8);
-        g.lineStyle(1.5, 0xb8ad94); [[32, 50, 18, 20], [32, 50, 34, 12], [32, 50, 46, 22]].forEach(([x, y, x2, y2]) => g.lineBetween(x, y, x2, y2));
-        [[18, 18, 0x7a1420], [34, 10, 0x4a3a5a], [46, 20, 0x5a5a3a]].forEach(([x, y, c]) => {
-            g.fillStyle(c); g.fillEllipse(x, y, 13, 15); g.lineStyle(2, OLF); g.strokeEllipse(x, y, 13, 15);
-            g.fillStyle(0x000000, 0.35); g.fillEllipse(x + 2, y + 3, 6, 5);
-        });
-        g.fillStyle(0x6a0a12, 0.8); g.fillCircle(30, 54, 2);
-    });
-    // Gradas de madera rotas (2 casillas)
-    mk('ccBleachers', 128, 64, g => {
-        g.fillStyle(0x000000, 0.5); g.fillRect(6, 8, 120, 56);
-        [[4, 0x4a2e1a], [22, 0x5a3a22], [40, 0x6a4422]].forEach(([y, c], i) => {
-            g.fillStyle(c); g.fillRect(4, y, 120, 14); g.lineStyle(3, OLF); g.strokeRect(4, y, 120, 14);
-            g.lineStyle(1, 0x2a1a0e); g.lineBetween(6, y + 7, 122, y + 7);
-        });
-        g.fillStyle(0x0a0606); g.fillTriangle(70, 22, 92, 22, 82, 40); g.fillTriangle(30, 40, 44, 40, 38, 54);
-        g.lineStyle(3, 0x3a3f46); [16, 64, 112].forEach(x => g.lineBetween(x, 54, x, 62));
-        g.fillStyle(0xe8e2d4); g.fillRect(100, 10, 9, 6); g.fillStyle(0x7a1420); g.fillRect(100, 12, 9, 2);
-    });
-    // Máquina de palomitas oxidada
-    mk('ccPopcorn', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(10, 10, 52, 54);
-        g.fillStyle(0x6a1018); g.fillRect(10, 40, 44, 18); g.lineStyle(3, OLF); g.strokeRect(10, 40, 44, 18);
-        g.fillStyle(0x23384a, 0.9); g.fillRect(12, 12, 40, 28); g.lineStyle(3, OLF); g.strokeRect(12, 12, 40, 28);
-        g.fillStyle(0xd8cfae); for (let i = 0; i < 12; i++) g.fillCircle(16 + (i * 7) % 34, 32 + (i % 3) * 2, 2.5);
-        g.fillStyle(0x7a1420); g.fillTriangle(8, 12, 56, 12, 32, 2); g.lineStyle(2, OLF); g.strokeTriangle(8, 12, 56, 12, 32, 2);
-        g.fillStyle(0x5a3a1a, 0.6); g.fillRect(12, 12, 14, 8); g.lineStyle(2, 0x0a0606); g.lineBetween(36, 14, 44, 26);
-        g.fillStyle(0x1a1a1a); g.fillCircle(16, 60, 4); g.fillCircle(48, 60, 4);
-    });
-    // Carrito de payaso destrozado (2 casillas)
-    mk('ccClownCar', 128, 64, g => {
-        g.fillStyle(0x000000, 0.5); g.fillEllipse(66, 56, 120, 14);
-        g.fillStyle(0x7a1420); g.fillRoundedRect(8, 22, 112, 28, 12); g.lineStyle(3, OLF); g.strokeRoundedRect(8, 22, 112, 28, 12);
-        g.fillStyle(0x23384a); g.fillRoundedRect(36, 8, 52, 20, 8); g.lineStyle(3, OLF); g.strokeRoundedRect(36, 8, 52, 20, 8);
-        g.lineStyle(2, 0xd8e0e6); g.lineBetween(44, 12, 58, 24); g.lineBetween(58, 12, 48, 22); g.lineBetween(70, 10, 80, 24);
-        g.fillStyle(0xb8ad94); for (let x = 16; x < 116; x += 16) g.fillCircle(x, 36, 3);
-        g.fillStyle(0x0a0606); g.fillTriangle(96, 22, 118, 30, 104, 40);
-        [[30, 50], [100, 52]].forEach(([x, y], i) => { g.fillStyle(0x1a1a1a); g.fillCircle(x, y, 10); g.fillStyle(0x5a4a3a); g.fillCircle(x, y, 4); });
-        g.fillStyle(0x3a3f46); g.fillEllipse(100, 58, 14, 6);
-        g.fillStyle(0x6a0a12, 0.8); g.fillEllipse(20, 30, 10, 5);
-    });
-    // Pacas de paja
-    mk('ccHay', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(6, 12, 56, 50);
-        [[4, 32, 56, 26], [10, 8, 44, 26]].forEach(([x, y, w, h]) => {
-            g.fillStyle(0x8a7440); g.fillRect(x, y, w, h); g.lineStyle(3, OLF); g.strokeRect(x, y, w, h);
-            g.lineStyle(1.5, 0x5a4a24); for (let i = 1; i < 6; i++) g.lineBetween(x + 2, y + i * h / 6, x + w - 2, y + i * h / 6);
-            g.lineStyle(2, 0x3a2414); g.lineBetween(x + w * 0.3, y, x + w * 0.3, y + h); g.lineBetween(x + w * 0.7, y, x + w * 0.7, y + h);
-        });
-        g.fillStyle(0x6a0a12, 0.7); g.fillEllipse(44, 48, 10, 5);
-    });
-    // Baúl de vestuario entreabierto
-    mk('ccTrunk', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(6, 14, 56, 48);
-        g.fillStyle(0x3a2414); g.fillRect(4, 24, 56, 32); g.lineStyle(3, OLF); g.strokeRect(4, 24, 56, 32);
-        g.fillStyle(0x5a3a22); g.fillRect(2, 10, 60, 14); g.lineStyle(3, OLF); g.strokeRect(2, 10, 60, 14);
-        g.fillStyle(0x0a0606); g.fillRect(6, 22, 52, 4);
-        g.fillStyle(0x7a1420); g.fillTriangle(14, 24, 26, 24, 18, 40); g.fillStyle(0xb8ad94); g.fillTriangle(30, 24, 42, 24, 38, 36);
-        g.lineStyle(2, 0x8a7a5a); g.lineBetween(4, 36, 60, 36); g.lineBetween(20, 24, 20, 56); g.lineBetween(44, 24, 44, 56);
-        g.fillStyle(0x9aa2aa); g.fillRect(29, 38, 6, 8);
-    });
-
-    // ---------- Escenario: campamento Crystal Lake de noche (Jason) ----------
+    // ---------- Orilla del río Tahuando (caso 2): tierra, pinos, fogata, rocas y el arroyo ----------
     // Tierra del bosque con agujas de pino, una baldosa por casilla
     const campDirt = (key, base, seed) => mk(key, T, T, g => {
         tile(g, base, 0x0a0806);
@@ -2380,50 +2002,6 @@ function generateTextures(scene) {
             g.lineStyle(2, OLF); g.strokeTriangle(32 - hw, yb, 32 + hw, yb, 32, yt);
         });
     });
-    // Cabaña de troncos (2 casillas) con una ventana encendida y otra rota
-    mk('cmCabin', 2 * T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(6, 14, 120, 50);
-        g.fillStyle(0x2a2420); g.fillRect(2, 4, 124, 16); g.lineStyle(2, OLF); g.strokeRect(2, 4, 124, 16);
-        g.lineStyle(1, 0x3e3630); for (let x = 8; x < 124; x += 8) g.lineBetween(x, 5, x - 3, 19);
-        for (let y = 20; y < 60; y += 8) {
-            g.fillStyle(y % 16 ? 0x6a4424 : 0x5a3a1e); g.fillRect(6, y, 116, 8);
-            g.fillStyle(0x8a5a30, 0.5); g.fillRect(6, y + 1, 116, 2);
-            g.fillStyle(0x4a2e18); g.fillCircle(6, y + 4, 4); g.fillCircle(122, y + 4, 4);
-        }
-        g.lineStyle(2, OLF); g.strokeRect(6, 20, 116, 40);
-        g.fillStyle(0x1a1408); g.fillRect(20, 28, 24, 18); g.fillStyle(0xd8a83a, 0.8); g.fillRect(22, 30, 20, 14);
-        g.lineStyle(2, 0x2a1a0c); g.lineBetween(32, 30, 32, 44); g.lineBetween(22, 37, 42, 37);
-        g.lineStyle(2, OLF); g.strokeRect(20, 28, 24, 18);
-        g.fillStyle(0x8f0a1e, 0.9); g.fillCircle(38, 40, 3); g.fillRect(36.5, 40, 2, 6);
-        g.fillStyle(0x3a2412); g.fillRect(70, 30, 20, 30); g.lineStyle(2, OLF); g.strokeRect(70, 30, 20, 30);
-        g.fillStyle(0x9aa2aa); g.fillCircle(86, 46, 1.6);
-        g.fillStyle(0x0c0a08); g.fillRect(100, 28, 16, 16);
-        g.lineStyle(1, 0x5a5a60); g.lineBetween(100, 28, 110, 40); g.lineBetween(110, 40, 116, 32);
-        g.lineStyle(2, OLF); g.strokeRect(100, 28, 16, 16);
-    });
-    // Canoa volteada (2 casillas) con su remo
-    mk('cmCanoe', 2 * T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(66, 46, 120, 22);
-        g.fillStyle(0xa8251e); g.fillEllipse(64, 34, 118, 30);
-        g.fillStyle(0xc84a3a); g.fillEllipse(60, 28, 96, 10);
-        g.lineStyle(3, OLF); g.strokeEllipse(64, 34, 118, 30);
-        g.lineStyle(2, 0x6a1410); [36, 64, 92].forEach(x => g.lineBetween(x, 22, x, 46));
-        g.lineStyle(4, 0x8a6a3a); g.lineBetween(10, 58, 54, 52);
-        g.fillStyle(0x8a6a3a); g.fillEllipse(60, 51, 16, 8); g.lineStyle(2, OLF); g.strokeEllipse(60, 51, 16, 8);
-    });
-    // Letrero de madera "Camp Crystal Lake" con una mancha de sangre
-    {
-        const t = scene.textures.createCanvas('cmSign', T, T), c = t.getContext();
-        c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(12, 56, 42, 6);
-        c.fillStyle = '#3a2414'; c.fillRect(14, 30, 5, 30); c.fillRect(45, 30, 5, 30);
-        c.fillStyle = '#7a5430'; c.fillRect(3, 8, 58, 30);
-        c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(3, 22, 58, 1);
-        c.strokeStyle = '#140a0c'; c.lineWidth = 2; c.strokeRect(3, 8, 58, 30);
-        c.fillStyle = '#efe3c8'; c.font = 'bold 9px Impact, sans-serif'; c.textAlign = 'center';
-        c.fillText('CAMP', 32, 19); c.fillText('CRYSTAL LAKE', 32, 32);
-        c.fillStyle = 'rgba(143,10,30,0.9)'; c.beginPath(); c.arc(52, 14, 4, 0, 7); c.fill(); c.fillRect(51, 14, 2, 10);
-        t.refresh();
-    }
     // Letrina de madera con la luna en la puerta
     mk('cmOuthouse', T, T, g => {
         g.fillStyle(0x000000, 0.4); g.fillRect(14, 12, 44, 50);
@@ -2506,18 +2084,6 @@ function generateTextures(scene) {
         g.fillStyle(0x0c0a08); g.fillTriangle(24, 56, 40, 56, 32, 30);
         g.lineStyle(2, 0x8f0a1e); g.lineBetween(12, 42, 22, 30); g.lineBetween(15, 46, 25, 34);
     });
-    // Hielera roja con latas (fiesta en el lago)
-    mk('cmCooler', T, T, g => {
-        g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 54, 52, 12);
-        g.fillStyle(0xb3123a); g.fillRoundedRect(10, 26, 44, 28, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(10, 26, 44, 28, 4);
-        g.fillStyle(0xefe3c8); g.fillRoundedRect(8, 20, 48, 9, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(8, 20, 48, 9, 3);
-        g.fillStyle(0xd8202e); g.fillRect(14, 34, 36, 3);
-        [[18, 0x9aa2aa], [30, 0x3a6ad8], [42, 0x9aa2aa]].forEach(([x, col]) => {
-            g.fillStyle(col); g.fillRoundedRect(x - 4, 8, 8, 13, 2); g.lineStyle(1.5, OLF); g.strokeRoundedRect(x - 4, 8, 8, 13, 2);
-            g.fillStyle(0xffffff, 0.5); g.fillRect(x - 3, 10, 2, 8);
-        });
-        g.fillStyle(0x7a7f88); g.fillRoundedRect(24, 4, 6, 3, 1);
-    });
     // Grabadora (boombox) que sigue sonando
     mk('cmBoombox', T, T, g => {
         g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 52, 56, 12);
@@ -2530,368 +2096,12 @@ function generateTextures(scene) {
         g.fillStyle(0x0c3a2a); g.fillRect(27, 27, 10, 6); g.fillStyle(0x7dff4a); g.fillRect(28, 28, 3, 4); g.fillRect(32, 29, 2, 3);
         g.fillStyle(0xff4fb8); g.fillRect(28, 40, 3, 3); g.fillStyle(0x9aa2aa); g.fillRect(33, 40, 3, 3);
     });
-    // ---------- Escenario: Manhattan de noche bajo la lluvia (Jason in the Big Apple) ----------
-    // Asfalto mojado con grietas y charcos; banqueta de losas; paso de cebra; tapa de alcantarilla
-    const asphalt = (key, base, seed) => mk(key, T, T, g => {
-        g.fillStyle(base); g.fillRect(0, 0, T, T);
-        for (let i = 0; i < 26; i++) {
-            g.fillStyle(i % 3 ? 0x2a2c32 : 0x101114, 0.9);
-            g.fillRect((i * 37 + seed * 11) % 62, (i * 23 + seed * 7) % 62, 2, 2);
-        }
-        g.lineStyle(1, 0x0c0d10, 0.9);
-        g.lineBetween(6 + seed * 4, 10, 18 + seed * 3, 24); g.lineBetween(18 + seed * 3, 24, 14 + seed * 4, 34);
-        g.fillStyle(0x3a4a66, 0.35); g.fillEllipse(42 - seed * 3, 46, 22, 7);
-        g.fillStyle(0xff4fb8, 0.12); g.fillEllipse(40 - seed * 3, 45, 10, 3);
-    });
-    asphalt('nyAsphaltA', 0x1c1d22, 0); asphalt('nyAsphaltB', 0x202127, 3);
-    const sidewalk = (key, base) => mk(key, T, T, g => {
-        tile(g, base, 0x16161a);
-        g.lineStyle(1, 0x16161a, 0.8); g.lineBetween(32, 3, 32, 61);
-        g.fillStyle(0x0c0c0e, 0.5); g.fillCircle(18, 44, 2.5); g.fillCircle(48, 18, 1.5);
-        g.fillStyle(0x6a7a96, 0.18); g.fillRect(5, 5, 54, 4);
-    });
-    sidewalk('nySidewalkA', 0x3e3f46); sidewalk('nySidewalkB', 0x44454c);
-    mk('nyCrosswalk', T, T, g => {
-        g.fillStyle(0x1c1d22); g.fillRect(0, 0, T, T);
-        g.fillStyle(0xd8d4c4, 0.75); for (let x = 4; x < T; x += 16) g.fillRect(x, 0, 9, T);
-        g.fillStyle(0x1c1d22, 0.6); g.fillRect(20, 30, 14, 5); g.fillRect(44, 12, 8, 4);
-    });
-    mk('nyManhole', T, T, g => {
-        g.fillStyle(0x1e1f24); g.fillRect(0, 0, T, T);
-        g.fillStyle(0x2e3036); g.fillCircle(32, 32, 20); g.lineStyle(3, 0x101114); g.strokeCircle(32, 32, 20);
-        g.lineStyle(2, 0x45474e); g.strokeCircle(32, 32, 13);
-        for (let i = -12; i <= 12; i += 6) g.lineBetween(32 + i, 22, 32 + i, 42);
-        g.fillStyle(0x3a4a66, 0.3); g.fillEllipse(14, 54, 16, 5);
-    });
-    // Taxi amarillo (2 casillas) con su letrero en el techo y los faros encendidos
-    mk('nyTaxi', 2 * T, T, g => {
-        g.fillStyle(0x000000, 0.5); g.fillEllipse(64, 56, 124, 14);
-        g.fillStyle(0xe8b818); g.fillRoundedRect(36, 12, 58, 22, 7); g.lineStyle(2, OLF); g.strokeRoundedRect(36, 12, 58, 22, 7);
-        g.fillStyle(0x2a3444); g.fillRoundedRect(42, 16, 21, 14, 3); g.fillRoundedRect(67, 16, 21, 14, 3);
-        g.fillStyle(0x8ab0d8, 0.4); g.fillRect(44, 17, 6, 12); g.fillRect(69, 17, 6, 12);
-        g.fillStyle(0xf2c820); g.fillRoundedRect(4, 30, 120, 22, 6); g.lineStyle(2, OLF); g.strokeRoundedRect(4, 30, 120, 22, 6);
-        g.fillStyle(0x16161a); for (let x = 10; x < 120; x += 8) g.fillRect(x, 38, 4, 4);
-        g.fillStyle(0xfff4c8); g.fillRect(118, 34, 5, 6); g.fillStyle(0xd8202e); g.fillRect(5, 34, 4, 6);
-        g.lineStyle(1, 0xa87a10); g.lineBetween(64, 32, 64, 50);
-        g.fillStyle(0xefe3c8); g.fillRoundedRect(56, 5, 18, 8, 2); g.lineStyle(1.5, OLF); g.strokeRoundedRect(56, 5, 18, 8, 2);
-        g.fillStyle(0x16161a); g.fillRect(59, 8, 12, 2);
-        [28, 100].forEach(x => {
-            g.fillStyle(0x111214); g.fillCircle(x, 52, 9); g.lineStyle(2, OLF); g.strokeCircle(x, 52, 9);
-            g.fillStyle(0x7a7f88); g.fillCircle(x, 52, 4);
-        });
-        g.fillStyle(0x8f0a1e, 0.85); g.fillCircle(84, 44, 3); g.fillRect(83, 44, 2, 6);
-    });
-    // Hidrante rojo
-    mk('nyHydrant', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 56, 36, 10);
-        g.fillStyle(0xc2172f); g.fillRoundedRect(22, 20, 20, 34, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(22, 20, 20, 34, 4);
-        g.fillStyle(0xd83a4a); g.fillRect(25, 22, 4, 30);
-        g.fillStyle(0xc2172f); g.fillEllipse(32, 18, 24, 12); g.lineStyle(2, OLF); g.strokeEllipse(32, 18, 24, 12);
-        g.fillStyle(0x9a1024); g.fillRect(29, 8, 6, 6); g.lineStyle(1.5, OLF); g.strokeRect(29, 8, 6, 6);
-        [[14, 34], [44, 34]].forEach(([x, y]) => { g.fillStyle(0xa8122a); g.fillRect(x, y, 7, 9); g.lineStyle(1.5, OLF); g.strokeRect(x, y, 7, 9); });
-        g.fillStyle(0x7a0a1a); g.fillRect(20, 50, 24, 6); g.lineStyle(2, OLF); g.strokeRect(20, 50, 24, 6);
-    });
-    // Bote de basura metálico con la tapa ladeada
-    mk('nyTrash', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(34, 56, 44, 10);
-        g.fillStyle(0x6a6e76); g.fillRoundedRect(16, 20, 32, 36, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(16, 20, 32, 36, 3);
-        g.lineStyle(1.5, 0x4a4e56); [24, 32, 40].forEach(x => g.lineBetween(x, 22, x, 54));
-        g.fillStyle(0x8a8e96); g.fillRect(18, 22, 4, 32);
-        g.fillStyle(0x7a7e86); g.fillEllipse(30, 15, 38, 10); g.lineStyle(2, OLF); g.strokeEllipse(30, 15, 38, 10);
-        g.fillStyle(0x5a3a1e); g.fillRect(40, 17, 8, 4); g.fillStyle(0xd8d4c4); g.fillRect(20, 17, 7, 3);
-    });
-    // Bolsas de basura apiladas con una rata
-    mk('nyBags', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 56, 58, 12);
-        [[18, 42, 15], [44, 42, 15], [30, 26, 14]].forEach(([x, y, r]) => {
-            g.fillStyle(0x16171c); g.fillCircle(x, y, r); g.lineStyle(2, 0x050506); g.strokeCircle(x, y, r);
-            g.fillStyle(0x4a5066, 0.6); g.fillEllipse(x - 4, y - 6, 8, 4);
-        });
-        g.lineStyle(2, 0x2a2c32); g.lineBetween(28, 13, 32, 9); g.lineBetween(32, 9, 34, 13);
-        g.fillStyle(0x5a5048); g.fillEllipse(48, 54, 14, 7); g.fillCircle(55, 52, 3.5);
-        g.fillStyle(0xff4a4a); g.fillCircle(56.5, 51, 1);
-        g.lineStyle(1.5, 0x8a7a70); g.lineBetween(41, 55, 34, 58);
-    });
-    // Caja de periódicos
-    mk('nyNews', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 57, 40, 10);
-        g.fillStyle(0x1f4a8a); g.fillRect(16, 14, 32, 40); g.lineStyle(2, OLF); g.strokeRect(16, 14, 32, 40);
-        g.fillStyle(0x0c1424); g.fillRect(20, 20, 24, 16);
-        g.fillStyle(0xd8d4c4); g.fillRect(22, 24, 20, 11); g.fillStyle(0x16161a); g.fillRect(24, 26, 16, 3);
-        g.fillStyle(0x8f0a1e); g.fillRect(24, 30, 7, 4);
-        g.fillStyle(0x7a7f88); g.fillRect(28, 40, 8, 3); g.fillStyle(0x2a5aa8); g.fillRect(16, 12, 32, 4);
-        g.fillStyle(0x3a3d44); g.fillRect(18, 54, 4, 4); g.fillRect(42, 54, 4, 4);
-    });
-    // Farola encendida
-    mk('nyLamp', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 26, 8);
-        g.fillStyle(0x2a2d33); g.fillRect(29, 14, 6, 44); g.lineStyle(2, OLF); g.strokeRect(29, 14, 6, 44);
-        g.fillStyle(0x1e2026); g.fillRect(25, 52, 14, 6);
-        g.lineStyle(4, 0x2a2d33); g.beginPath(); g.arc(40, 14, 8, Math.PI, Math.PI * 1.6); g.strokePath();
-        g.fillStyle(0x2a2d33); g.fillRoundedRect(36, 4, 22, 8, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(36, 4, 22, 8, 3);
-        g.fillStyle(0xffe8a0); g.fillRect(39, 11, 16, 3);
-        g.fillStyle(0xffe8a0, 0.12); g.fillTriangle(36, 13, 58, 13, 47, 40);
-    });
-    // Entrada del metro: barandal, escalones que bajan y las dos farolas verdes
-    mk('nySubway', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(6, 20, 54, 40);
-        g.fillStyle(0x0c0c10); g.fillRect(10, 22, 44, 36);
-        for (let y = 26, i = 0; y < 58; y += 6, i++) { g.fillStyle(0x34363e - i * 0x040404); g.fillRect(12, y, 40, 4); }
-        g.lineStyle(3, 0x1f5a3a); g.strokeRect(10, 22, 44, 36);
-        g.lineStyle(2, 0x2f7a4a); [18, 32, 46].forEach(x => g.lineBetween(x, 18, x, 22)); g.lineBetween(10, 18, 54, 18);
-        [[8, 10], [56, 10]].forEach(([x, y]) => {
-            g.lineStyle(3, 0x1f5a3a); g.lineBetween(x, y + 4, x, 24);
-            g.fillStyle(0x7dff9a); g.fillCircle(x, y, 5); g.lineStyle(1.5, OLF); g.strokeCircle(x, y, 5);
-            g.fillStyle(0xe8ffe8); g.fillCircle(x - 1.5, y - 1.5, 1.5);
-        });
-    });
-    // Contenedor de basura verde
-    mk('nyDumpster', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 62, 10);
-        g.fillStyle(0x2a5a3a); g.fillPoints([{ x: 4, y: 22 }, { x: 60, y: 22 }, { x: 56, y: 56 }, { x: 8, y: 56 }], true);
-        g.lineStyle(2, OLF); g.strokePoints([{ x: 4, y: 22 }, { x: 60, y: 22 }, { x: 56, y: 56 }, { x: 8, y: 56 }], true);
-        g.lineStyle(1.5, 0x1f4a2c); [18, 32, 46].forEach(x => g.lineBetween(x, 26, x, 52));
-        g.fillStyle(0x1f4a2c); g.fillPoints([{ x: 2, y: 22 }, { x: 62, y: 22 }, { x: 56, y: 10 }, { x: 8, y: 14 }], true);
-        g.lineStyle(2, OLF); g.strokePoints([{ x: 2, y: 22 }, { x: 62, y: 22 }, { x: 56, y: 10 }, { x: 8, y: 14 }], true);
-        g.fillStyle(0xd8d4c4); g.fillRect(20, 30, 24, 8); g.fillStyle(0x16161a); g.fillRect(23, 33, 18, 2);
-        g.fillStyle(0x8f0a1e, 0.9); g.fillRect(48, 22, 4, 9); g.fillCircle(50, 32, 2.5);
-    });
-    // Cabina telefónica
-    mk('nyBooth', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 59, 40, 8);
-        g.fillStyle(0x7a7f88); g.fillRect(16, 4, 32, 54); g.lineStyle(2, OLF); g.strokeRect(16, 4, 32, 54);
-        g.fillStyle(0x1f4a8a); g.fillRect(16, 4, 32, 9); g.fillStyle(0xefe3c8); g.fillRect(21, 7, 22, 3);
-        g.fillStyle(0x2a3444); g.fillRect(20, 16, 24, 38);
-        g.fillStyle(0x8ab0d8, 0.3); g.fillRect(22, 18, 5, 34);
-        g.fillStyle(0x3a3d44); g.fillRect(30, 26, 10, 14); g.fillStyle(0x111214); g.fillRect(32, 22, 3, 12);
-        g.lineStyle(1.5, 0x111214); g.lineBetween(33, 34, 33, 46);
-    });
-    // Barrera de obra a rayas con un cono
-    mk('nyBarrier', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 60, 10);
-        g.lineStyle(3, 0x5a5f66); g.lineBetween(10, 34, 6, 58); g.lineBetween(14, 34, 18, 58); g.lineBetween(50, 34, 46, 58); g.lineBetween(54, 34, 58, 58);
-        g.fillStyle(0xefe3c8); g.fillRect(4, 20, 56, 14); g.lineStyle(2, OLF); g.strokeRect(4, 20, 56, 14);
-        g.fillStyle(0xff7a1a); for (let x = 4; x < 60; x += 14) g.fillTriangle(x, 34, x + 7, 34, x + 14, 20);
-        g.fillStyle(0xffb020); g.fillCircle(10, 16, 3.5); g.fillCircle(54, 16, 3.5);
-        g.fillStyle(0xff7a1a); g.fillTriangle(30, 58, 42, 58, 36, 38); g.fillStyle(0xefe3c8); g.fillRect(33, 47, 6, 3);
-        g.lineStyle(1.5, OLF); g.strokeTriangle(30, 58, 42, 58, 36, 38);
-    });
-    // Carrito de hot dogs con sombrilla
-    mk('nyHotdog', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 56, 10);
-        g.lineStyle(2, 0x7a7f88); g.lineBetween(32, 10, 32, 30);
-        g.fillStyle(0xd8202e); g.fillTriangle(6, 14, 32, 2, 32, 14); g.fillStyle(0xf2c820); g.fillTriangle(32, 2, 58, 14, 32, 14);
-        g.lineStyle(2, OLF); g.strokeTriangle(6, 14, 58, 14, 32, 2);
-        g.fillStyle(0xb8bcc4); g.fillRect(8, 30, 48, 20); g.lineStyle(2, OLF); g.strokeRect(8, 30, 48, 20);
-        g.fillStyle(0xd8202e); g.fillRect(8, 38, 48, 5);
-        g.fillStyle(0xc87a3a); g.fillRoundedRect(14, 25, 16, 5, 2); g.fillStyle(0xf2c820); g.fillRect(16, 26, 12, 1.5);
-        g.fillStyle(0x111214); g.fillCircle(16, 52, 5); g.fillCircle(48, 52, 5);
-        g.lineStyle(2, 0x7a7f88); g.lineBetween(56, 34, 62, 28);
-    });
-    // Buzón azul
-    mk('nyMailbox', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 38, 8);
-        g.fillStyle(0x1f3a7a); g.fillRect(18, 22, 28, 28); g.fillEllipse(32, 22, 28, 16);
-        g.lineStyle(2, OLF); g.strokeEllipse(32, 22, 28, 16); g.strokeRect(18, 22, 28, 28);
-        g.fillStyle(0x1f3a7a); g.fillRect(19, 20, 26, 6);
-        g.fillStyle(0x0c1424); g.fillRect(24, 24, 16, 3); g.fillStyle(0xefe3c8); g.fillRect(26, 34, 12, 6);
-        g.fillStyle(0x16161a); [[20, 50], [40, 50]].forEach(([x, y]) => g.fillRect(x, y, 4, 8));
-    });
-    // Poste con los letreros verdes de la esquina
-    {
-        const t = scene.textures.createCanvas('nySign', T, T), c = t.getContext();
-        c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(22, 56, 20, 5);
-        c.fillStyle = '#2a2d33'; c.fillRect(29, 6, 5, 52);
-        c.fillStyle = '#1f6a3a'; c.fillRect(4, 8, 56, 13); c.fillRect(10, 24, 46, 13);
-        c.strokeStyle = '#efe3c8'; c.lineWidth = 1; c.strokeRect(5.5, 9.5, 53, 10); c.strokeRect(11.5, 25.5, 43, 10);
-        c.fillStyle = '#efe3c8'; c.font = 'bold 9px Impact, sans-serif'; c.textAlign = 'center';
-        c.fillText('BROADWAY', 32, 18); c.fillText('W 42 ST', 33, 34);
-        c.fillStyle = '#c2172f'; c.fillRect(24, 42, 15, 10); c.fillStyle = '#efe3c8'; c.font = 'bold 7px sans-serif'; c.fillText('STOP', 31.5, 50);
-        t.refresh();
-    }
-    // Muro de ladrillo con un letrero de neón ("HOTEL", con la T fundida)
-    {
-        const t = scene.textures.createCanvas('nyNeon', T, T), c = t.getContext();
-        c.fillStyle = '#4a1e1a'; c.fillRect(0, 0, T, T);
-        for (let y = 0; y < T; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < T; x += 16) {
-            c.fillStyle = (x * 3 + y) % 5 ? '#6a2a22' : '#5a2420'; c.fillRect(x + 1, y + 1, 14, 6);
-        }
-        c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(4, 14, 56, 22);
-        c.strokeStyle = '#140a0c'; c.lineWidth = 2; c.strokeRect(4, 14, 56, 22);
-        c.font = 'bold 14px Impact, sans-serif'; c.textAlign = 'center';
-        c.shadowColor = '#ff4fb8'; c.shadowBlur = 6; c.fillStyle = '#ffb0e0';
-        c.fillText('HO', 21, 31); c.fillText('EL', 45, 31);
-        c.shadowBlur = 0; c.fillStyle = '#5a3a4a'; c.fillText('T', 33, 31);
-        c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, 54, T, 10);
-        t.refresh();
-    }
     // Gota de lluvia y vapor de la alcantarilla
     mk('rainDrop', 2, 14, g => { g.fillStyle(0xaec4e8, 0.55); g.fillRect(0, 0, 2, 14); });
     mk('steam', 96, 96, g => {
         for (let i = 0; i < 8; i++) { g.fillStyle(0xd8dce4, 0.05); g.fillCircle(48, 48, 48 - i * 6); }
     });
-    // ---------- Escenario: nave espacial Grendel (Jason X) ----------
-    // Placas de metal remachadas; rejilla con luz por debajo; ventana al espacio en el piso
-    const deck = (key, base) => mk(key, T, T, g => {
-        g.fillStyle(0x0c0e14); g.fillRect(0, 0, T, T);
-        g.fillStyle(base); g.fillRect(2, 2, T - 4, T - 4);
-        g.fillStyle(0xffffff, 0.06); g.fillRect(2, 2, T - 4, 2);
-        g.lineStyle(1, 0x0c0e14, 0.7); g.lineBetween(2, 32, 62, 32);
-        g.fillStyle(0x5a6274); [[7, 7], [57, 7], [7, 57], [57, 57], [7, 27], [57, 37]].forEach(([x, y]) => g.fillCircle(x, y, 1.6));
-        g.fillStyle(0x000000, 0.25); g.fillRect(14, 40, 12, 3);
-    });
-    deck('spDeckA', 0x2a2f3a); deck('spDeckB', 0x262a34);
-    mk('spGrate', T, T, g => {
-        g.fillStyle(0x0c0e14); g.fillRect(0, 0, T, T);
-        g.fillStyle(0x0a3a4a); g.fillRect(4, 4, 56, 56);
-        g.fillStyle(0x2ad8ff, 0.25); g.fillRect(8, 8, 48, 48);
-        g.fillStyle(0x323846); for (let x = 4; x < 60; x += 8) g.fillRect(x, 4, 3, 56);
-        g.lineStyle(2, 0x0c0e14); g.strokeRect(4, 4, 56, 56);
-    });
-    mk('spWindowFloor', T, T, g => {
-        g.fillStyle(0x0c0e14); g.fillRect(0, 0, T, T);
-        g.fillStyle(0x03040a); g.fillRect(5, 5, 54, 54);
-        [[12, 14], [40, 10], [50, 30], [20, 44], [33, 26], [46, 52], [10, 34]].forEach(([x, y], i) => {
-            g.fillStyle(0xffffff, 0.5 + (i % 3) * 0.2); g.fillRect(x, y, 2, 2);
-        });
-        g.fillStyle(0x2a6ad8, 0.9); g.fillCircle(46, 46, 9); g.fillStyle(0x3aa86a, 0.8); g.fillEllipse(43, 44, 8, 5);
-        g.fillStyle(0xffffff, 0.08); g.fillTriangle(5, 5, 30, 5, 5, 30);
-        g.lineStyle(3, 0x4a5262); g.strokeRect(5, 5, 54, 54);
-    });
-    // Cápsula criogénica con la escarcha y la luz azul
-    mk('spCryo', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 46, 10);
-        g.fillStyle(0x4a5262); g.fillRoundedRect(12, 4, 40, 54, 12); g.lineStyle(2, OLF); g.strokeRoundedRect(12, 4, 40, 54, 12);
-        g.fillStyle(0x0a2a3a); g.fillRoundedRect(18, 10, 28, 38, 9);
-        g.fillStyle(0x6ad8ff, 0.55); g.fillRoundedRect(20, 12, 24, 34, 8);
-        g.fillStyle(0x1a3a4a, 0.8); g.fillEllipse(32, 22, 10, 9); g.fillRect(27, 27, 10, 16);
-        g.fillStyle(0xe8f8ff, 0.6); g.fillRect(22, 14, 3, 26); g.fillCircle(38, 40, 3);
-        g.fillStyle(0x2ad8ff); g.fillRect(24, 51, 16, 3);
-    });
-    // Consola de mando (2 casillas) con pantallas verdes
-    mk('spConsole', 2 * T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillRect(6, 52, 118, 10);
-        g.fillStyle(0x3a4150); g.fillRect(4, 10, 120, 44); g.lineStyle(2, OLF); g.strokeRect(4, 10, 120, 44);
-        g.fillStyle(0x2a303c); g.fillPoints([{ x: 4, y: 36 }, { x: 124, y: 36 }, { x: 118, y: 54 }, { x: 10, y: 54 }], true);
-        [[12, 16], [48, 16], [84, 16]].forEach(([x, y], i) => {
-            g.fillStyle(0x061a10); g.fillRect(x, y, 32, 17);
-            g.fillStyle(i === 1 ? 0xff3a3a : 0x3aff8a, 0.8);
-            for (let k = 0; k < 4; k++) g.fillRect(x + 3, y + 3 + k * 3.5, 6 + ((k * 7 + i * 5) % 20), 1.5);
-            g.lineStyle(1.5, OLF); g.strokeRect(x, y, 32, 17);
-        });
-        [[16, 0xff3a3a], [28, 0xffd23a], [40, 0x3aff8a], [88, 0x2ad8ff], [100, 0xff3a3a], [112, 0x3aff8a]].forEach(([x, c]) => {
-            g.fillStyle(c); g.fillRect(x, 42, 6, 4);
-        });
-        g.fillStyle(0x8f0a1e, 0.9); g.fillCircle(66, 46, 4); g.fillRect(64, 46, 3, 7);
-    });
-    // Contenedores de carga apilados
-    mk('spCrate', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 58, 10);
-        [[6, 28, 30, 28, 0x5a6a4a], [30, 26, 28, 30, 0x6a5a3a], [12, 6, 30, 24, 0x4a5a6a]].forEach(([x, y, w, h, c]) => {
-            g.fillStyle(c); g.fillRect(x, y, w, h); g.lineStyle(2, OLF); g.strokeRect(x, y, w, h);
-            g.fillStyle(0xffd23a); for (let k = 0; k < w - 4; k += 8) g.fillTriangle(x + 2 + k, y + h - 3, x + 6 + k, y + h - 3, x + 4 + k, y + h - 7);
-            g.fillStyle(0xffffff, 0.12); g.fillRect(x + 2, y + 2, w - 4, 3);
-        });
-        g.fillStyle(0xefe3c8); g.fillRect(17, 12, 14, 4);
-    });
-    // Tanque de gas con medidor
-    mk('spTank', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 40, 10);
-        g.fillStyle(0x8a95a8); g.fillRoundedRect(18, 8, 28, 50, 12); g.lineStyle(2, OLF); g.strokeRoundedRect(18, 8, 28, 50, 12);
-        g.fillStyle(0xb8c4d4); g.fillRect(22, 14, 5, 38);
-        g.fillStyle(0xd8202e); g.fillRect(18, 28, 28, 6);
-        g.fillStyle(0x3a4150); g.fillRect(28, 2, 8, 8); g.lineStyle(1.5, OLF); g.strokeRect(28, 2, 8, 8);
-        g.fillStyle(0xefe3c8); g.fillCircle(32, 44, 5); g.lineStyle(1.5, OLF); g.strokeCircle(32, 44, 5);
-        g.lineStyle(1.5, 0xd8202e); g.lineBetween(32, 44, 35, 41);
-    });
-    // Barriles con franjas de peligro
-    mk('spHazard', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 58, 10);
-        [[20, 0], [44, 4]].forEach(([x, dy]) => {
-            g.fillStyle(0xd8a020); g.fillRect(x - 12, 20 + dy, 24, 34 - dy); g.lineStyle(2, OLF); g.strokeRect(x - 12, 20 + dy, 24, 34 - dy);
-            g.fillStyle(0x16161a); for (let k = 0; k < 24; k += 8) g.fillTriangle(x - 12 + k, 30 + dy, x - 8 + k, 30 + dy, x - 12 + k + 8, 38 + dy);
-            g.fillStyle(0xe8b830); g.fillEllipse(x, 20 + dy, 24, 8); g.lineStyle(2, OLF); g.strokeEllipse(x, 20 + dy, 24, 8);
-        });
-        g.fillStyle(0x7dff4a, 0.8); g.fillEllipse(30, 57, 22, 5);
-    });
-    // Androide desactivado tirado contra la pared
-    mk('spDroid', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 54, 10);
-        g.fillStyle(0xc8ccd4); g.fillRoundedRect(20, 24, 24, 26, 6); g.lineStyle(2, OLF); g.strokeRoundedRect(20, 24, 24, 26, 6);
-        g.fillStyle(0xd8dce4); g.fillCircle(30, 15, 10); g.lineStyle(2, OLF); g.strokeCircle(30, 15, 10);
-        g.fillStyle(0x16161a); g.fillRect(24, 12, 13, 4); g.fillStyle(0xff3a3a); g.fillRect(26, 13, 3, 2);
-        g.lineStyle(5, OLF); g.lineBetween(18, 30, 8, 48); g.lineBetween(46, 30, 56, 50); g.lineBetween(26, 50, 16, 58); g.lineBetween(38, 50, 50, 58);
-        g.lineStyle(3, 0xb8bcc4); g.lineBetween(18, 30, 8, 48); g.lineBetween(46, 30, 56, 50); g.lineBetween(26, 50, 16, 58); g.lineBetween(38, 50, 50, 58);
-        g.lineStyle(1.5, 0xffd23a); g.lineBetween(42, 26, 47, 20); g.lineBetween(47, 20, 45, 16);
-        g.fillStyle(0x2ad8ff); g.fillRect(28, 32, 8, 3);
-    });
-    // Proyector holográfico: el campamento falso del holodeck
-    mk('spHolo', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 46, 10);
-        g.fillStyle(0x3a4150); g.fillEllipse(32, 52, 40, 12); g.lineStyle(2, OLF); g.strokeEllipse(32, 52, 40, 12);
-        g.fillStyle(0x2ad8ff, 0.18); g.fillTriangle(14, 50, 50, 50, 32, 4);
-        g.fillStyle(0x2ad8ff, 0.7); g.fillTriangle(22, 40, 42, 40, 32, 14);
-        g.fillStyle(0x0a3a4a, 0.6); g.fillRect(30, 38, 4, 6);
-        g.lineStyle(1, 0xaef0ff, 0.6); [20, 28, 36].forEach(y => g.lineBetween(14 + (52 - y) * 0.3, y, 50 - (52 - y) * 0.3, y));
-        g.fillStyle(0xaef0ff); g.fillEllipse(32, 50, 20, 4);
-    });
-    // Compuerta blindada cerrada
-    mk('spDoor', T, T, g => {
-        g.fillStyle(0x3a4150); g.fillRect(0, 0, T, T);
-        g.fillStyle(0x4a5262); g.fillRect(6, 6, 52, 54); g.lineStyle(2, OLF); g.strokeRect(6, 6, 52, 54);
-        g.lineStyle(2, OLF); g.lineBetween(32, 6, 32, 60);
-        g.fillStyle(0xd8a020); for (let y = 10; y < 58; y += 12) { g.fillTriangle(8, y, 14, y, 8, y + 6); g.fillTriangle(56, y + 6, 50, y + 6, 56, y); }
-        g.fillStyle(0xff3a3a); g.fillRect(26, 14, 12, 4);
-        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
-    });
-    // Pared del casco con ojo de buey a las estrellas
-    mk('spPort', T, T, g => {
-        g.fillStyle(0x323846); g.fillRect(0, 0, T, T);
-        g.lineStyle(1, 0x1a1e28); g.lineBetween(0, 10, T, 10); g.lineBetween(0, 54, T, 54);
-        g.fillStyle(0x03040a); g.fillCircle(32, 32, 17);
-        g.fillStyle(0xffffff); [[24, 26], [38, 22], [30, 40], [42, 36]].forEach(([x, y]) => g.fillRect(x, y, 1.5, 1.5));
-        g.fillStyle(0xd8a86a, 0.9); g.fillCircle(38, 38, 6);
-        g.lineStyle(4, 0x6a7284); g.strokeCircle(32, 32, 18); g.lineStyle(2, OLF); g.strokeCircle(32, 32, 20);
-        g.fillStyle(0x8a95a8); [0, 1, 2, 3, 4, 5].forEach(i => g.fillCircle(32 + Math.cos(i * 1.047) * 18, 32 + Math.sin(i * 1.047) * 18, 1.6));
-        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
-    });
-    // Tubos y válvulas que salen del piso
-    mk('spPipes', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 56, 10);
-        [[14, 0x6a7284], [30, 0x8a95a8], [46, 0x5a6274]].forEach(([x, c], i) => {
-            g.fillStyle(c); g.fillRect(x - 5, 6 + i * 4, 10, 52 - i * 4); g.lineStyle(2, OLF); g.strokeRect(x - 5, 6 + i * 4, 10, 52 - i * 4);
-            g.fillStyle(0xffffff, 0.15); g.fillRect(x - 3, 8 + i * 4, 2, 48 - i * 4);
-            g.fillStyle(0x3a4150); g.fillRect(x - 7, 20 + i * 8, 14, 4);
-        });
-        g.fillStyle(0xd8202e); g.fillCircle(30, 34, 5); g.lineStyle(1.5, OLF); g.strokeCircle(30, 34, 5);
-        g.fillStyle(0xe8f8ff, 0.5); g.fillCircle(50, 8, 4); g.fillCircle(54, 4, 2.5);
-    });
-    // Camilla médica con una sábana manchada
-    mk('spBed', T, T, g => {
-        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 58, 10);
-        g.lineStyle(3, 0x8a95a8); g.lineBetween(10, 38, 10, 56); g.lineBetween(54, 38, 54, 56);
-        g.fillStyle(0xb8c4d4); g.fillRect(4, 28, 56, 12); g.lineStyle(2, OLF); g.strokeRect(4, 28, 56, 12);
-        g.fillStyle(0xe8ecf0); g.fillRoundedRect(6, 20, 52, 12, 4); g.lineStyle(1.5, OLF); g.strokeRoundedRect(6, 20, 52, 12, 4);
-        g.fillStyle(0xd8dce4); g.fillEllipse(14, 22, 12, 7);
-        g.fillStyle(0x8f0a1e, 0.85); g.fillEllipse(38, 26, 14, 6); g.fillRect(44, 30, 2, 9);
-        g.lineStyle(2, 0x6a7284); g.lineBetween(56, 20, 56, 4); g.fillStyle(0xaef0ff, 0.7); g.fillRoundedRect(52, 4, 8, 10, 2);
-    });
-    // Letrero con el nombre de la nave
-    {
-        const t = scene.textures.createCanvas('spSign', T, T), c = t.getContext();
-        c.fillStyle = '#323846'; c.fillRect(0, 0, T, T);
-        c.fillStyle = '#1a1e28'; c.fillRect(4, 12, 56, 30);
-        c.strokeStyle = '#6a7284'; c.lineWidth = 2; c.strokeRect(4, 12, 56, 30);
-        c.font = 'bold 11px Impact, sans-serif'; c.textAlign = 'center';
-        c.fillStyle = '#ffd23a'; c.fillText('GRENDEL', 32, 26);
-        c.font = 'bold 8px sans-serif'; c.fillStyle = '#2ad8ff'; c.fillText('DECK 4  ·  LAB', 32, 37);
-        c.fillStyle = '#d8a020'; for (let x = 0; x < T; x += 10) { c.beginPath(); c.moveTo(x, 50); c.lineTo(x + 5, 50); c.lineTo(x + 10, 56); c.lineTo(x + 5, 56); c.fill(); }
-        c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, 56, T, 8);
-        t.refresh();
-    }
-    // Chispa y estrella para el ambiente
-    mk('spStar', 4, 4, g => { g.fillStyle(0xffffff); g.fillRect(1, 0, 2, 4); g.fillRect(0, 1, 4, 2); });
-    // ---------- Escenario: la cabaña de Jason en el bosque, con el altar a su madre ----------
+    // ---------- La casa de Don Efraín por dentro (caso 2), con el altar de su hermano ----------
     // Piso de tablones viejos (adentro)
     const planks = (key, base, seed) => mk(key, T, T, g => {
         g.fillStyle(0x140c08); g.fillRect(0, 0, T, T);
@@ -2904,57 +2114,50 @@ function generateTextures(scene) {
         g.fillStyle(0x3a0a10, 0.5); g.fillEllipse(20 + seed * 18, 40 - seed * 12, 10, 5);
     });
     planks('shFloorA', 0x4a3220, 0); planks('shFloorB', 0x45301e, 1);
-    // Paredes de troncos: horizontal (fila de arriba), vertical (lado izquierdo) y esquina
-    mk('shWallH', T, T, g => {
-        g.fillStyle(0x1a120c); g.fillRect(0, 0, T, T);
-        for (let y = 4; y < 60; y += 11) {
-            g.fillStyle(y % 22 ? 0x6a4424 : 0x5a3a1e); g.fillRoundedRect(0, y, T, 10, 4);
-            g.fillStyle(0x8a5a30, 0.5); g.fillRect(0, y + 2, T, 2);
-            g.lineStyle(1, OLF); g.strokeRoundedRect(0, y, T, 10, 4);
+    // Paredes de adobe encalado: horizontal (fila de arriba), vertical (lado izquierdo), esquina con teja y la del marco de la puerta
+    const adobeBlocks = (g, horiz) => {
+        g.fillStyle(0xcfc4ac); g.fillRect(0, 0, T, T);
+        g.lineStyle(1, 0xa89a80);
+        for (let k = 0; k < 5; k++) {
+            const p = 6 + k * 12;
+            if (horiz) { g.lineBetween(0, p, T, p); for (let j = (k % 2) * 12; j < T; j += 24) g.lineBetween(j, p, j, p + 12); }
+            else { g.lineBetween(p, 0, p, T); for (let j = (k % 2) * 12; j < T; j += 24) g.lineBetween(p, j, p + 12, j); }
         }
-        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
-    });
-    mk('shWallV', T, T, g => {
-        g.fillStyle(0x1a120c); g.fillRect(0, 0, T, T);
-        for (let x = 4; x < 60; x += 11) {
-            g.fillStyle(x % 22 ? 0x6a4424 : 0x5a3a1e); g.fillRoundedRect(x, 0, 10, T, 4);
-            g.fillStyle(0x8a5a30, 0.5); g.fillRect(x + 2, 0, 2, T);
-            g.lineStyle(1, OLF); g.strokeRoundedRect(x, 0, 10, T, 4);
-        }
-        g.fillStyle(0x000000, 0.3); g.fillRect(56, 0, 8, T);
-    });
+        g.fillStyle(0x8a6a4a, 0.55); g.fillRect(horiz ? 12 : 20, horiz ? 20 : 10, 12, 8); g.fillRect(horiz ? 40 : 30, horiz ? 36 : 40, 9, 6);
+        g.fillStyle(0x6a1a14, 0.35); g.fillRect(horiz ? 50 : 14, horiz ? 14 : 50, 3, 7);
+    };
+    mk('shWallH', T, T, g => { adobeBlocks(g, true); g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8); });
+    mk('shWallV', T, T, g => { adobeBlocks(g, false); g.fillStyle(0x000000, 0.3); g.fillRect(56, 0, 8, T); });
     mk('shCorner', T, T, g => {
-        g.fillStyle(0x1a120c); g.fillRect(0, 0, T, T);
-        for (let i = 0; i < 4; i++) {
-            const r = 26 - i * 6; g.fillStyle(i % 2 ? 0x6a4424 : 0x8a5a30); g.fillCircle(32, 32, r);
-        }
-        g.lineStyle(2, OLF); g.strokeCircle(32, 32, 26);
-        g.lineStyle(1, 0x4a2e18); g.strokeCircle(32, 32, 14); g.strokeCircle(32, 32, 6);
+        adobeBlocks(g, true);
+        g.fillStyle(0x9a3a1e); g.fillRect(6, 6, 52, 52);
+        g.lineStyle(1, 0x6a2410); for (let x = 14; x < 58; x += 8) g.lineBetween(x, 6, x, 58);
+        g.lineStyle(2, OLF); g.strokeRect(6, 6, 52, 52);
     });
-    // Pared con el marco de la puerta: la hoja abierta pegada a la pared, junto al hueco
     mk('shWallDoor', T, T, g => {
-        g.fillStyle(0x1a120c); g.fillRect(0, 0, T, T);
-        for (let x = 4; x < 60; x += 11) {
-            g.fillStyle(x % 22 ? 0x6a4424 : 0x5a3a1e); g.fillRoundedRect(x, 0, 10, T, 4);
-            g.lineStyle(1, OLF); g.strokeRoundedRect(x, 0, 10, T, 4);
-        }
+        adobeBlocks(g, false);
         g.fillStyle(0x3a2412); g.fillRect(40, 8, 24, 56); g.lineStyle(2, OLF); g.strokeRect(40, 8, 24, 56);
         g.lineStyle(1, 0x2a1a0c); [48, 56].forEach(x => g.lineBetween(x, 10, x, 62));
         g.fillStyle(0x9aa2aa); g.fillCircle(44, 38, 2);
     });
-    // Altar: mesa con mantel, velas y el suéter de la madre (la cabeza se dibuja encima con 'momHead')
+    // Altar de Aurelio: mesa con mantel blanco, velas, rosario y una foto de los dos hermanos de niños
+    // (la cabeza se dibuja encima con 'brotherHead')
     mk('shAltar', T, T, g => {
         g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 60, 10);
         g.lineStyle(4, 0x3a2412); g.lineBetween(8, 40, 8, 58); g.lineBetween(56, 40, 56, 58);
         g.fillStyle(0x4a2e18); g.fillRect(2, 34, 60, 8); g.lineStyle(2, OLF); g.strokeRect(2, 34, 60, 8);
-        g.fillStyle(0x6a6a5a); g.fillPoints([{ x: 4, y: 36 }, { x: 60, y: 36 }, { x: 56, y: 52 }, { x: 8, y: 52 }], true);
-        g.fillStyle(0x4a5a7a); g.fillRoundedRect(14, 26, 36, 14, 4); g.lineStyle(1.5, OLF); g.strokeRoundedRect(14, 26, 36, 14, 4);
-        g.lineStyle(1, 0x3a4a6a); [20, 26, 32, 38, 44].forEach(x => g.lineBetween(x, 28, x, 38));
-        [[6, 22], [58, 22], [10, 28]].forEach(([x, y]) => {
+        g.fillStyle(0xe8e0cc); g.fillPoints([{ x: 4, y: 34 }, { x: 60, y: 34 }, { x: 58, y: 52 }, { x: 6, y: 52 }], true);
+        g.lineStyle(1, 0xb8ae98); [14, 24, 34, 44, 54].forEach(x => g.lineBetween(x, 36, x - 1, 52));
+        g.fillStyle(0x8f0a1e, 0.7); g.fillEllipse(30, 44, 12, 5); g.fillRect(32, 46, 2, 7);
+        g.fillStyle(0x6a4a2a); g.fillRect(44, 18, 14, 16); g.lineStyle(1.5, OLF); g.strokeRect(44, 18, 14, 16);
+        g.fillStyle(0xd8c8a0); g.fillRect(46, 20, 10, 12);
+        g.fillStyle(0x5a4a3a); g.fillCircle(49, 25, 2); g.fillCircle(53, 25, 2); g.fillRect(47, 27, 4, 5); g.fillRect(51, 27, 4, 5);
+        [[6, 22], [10, 28]].forEach(([x, y]) => {
             g.fillStyle(0xe8dcc0); g.fillRect(x - 2, y, 4, 34 - y); g.lineStyle(1, OLF); g.strokeRect(x - 2, y, 4, 34 - y);
             g.fillStyle(0xffb020); g.fillEllipse(x, y - 4, 4, 7); g.fillStyle(0xfff2a0); g.fillEllipse(x, y - 3, 2, 3);
         });
-        g.fillStyle(0xe8dcc0, 0.8); g.fillRect(52, 34, 3, 6);
+        g.lineStyle(1.5, 0x5a3a24); g.beginPath(); g.arc(20, 36, 6, 0, Math.PI); g.strokePath();
+        g.fillStyle(0xd8c8a0); g.fillRect(19, 42, 2, 6); g.fillRect(17, 44, 6, 1.5);
     });
     // Cama sucia con el colchón manchado
     mk('shBed', T, T, g => {
@@ -3025,14 +2228,657 @@ function generateTextures(scene) {
             g.fillStyle(0xffb020); g.fillEllipse(x, y - 4, 4, 7); g.fillStyle(0xfff2a0); g.fillEllipse(x, y - 3, 2, 3);
         });
     });
-    // Niebla del lago que cruza el tablero
-    mk('fog', 256, 128, g => {
-        for (let i = 0; i < 10; i++) { g.fillStyle(0xc8d4dc, 0.03); g.fillEllipse(128, 64, 256 - i * 22, 128 - i * 11); }
+    // ---------- Caso 1 (Quito): la zona de la Universidad Central ----------
+    // Trompo de shawarma girando frente a la plancha (reemplaza la freidora del local)
+    mk('ffShawarma', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 50, 10);
+        g.fillStyle(0x7a7f88); g.fillRect(8, 48, 48, 10); g.lineStyle(2, OLF); g.strokeRect(8, 48, 48, 10);
+        g.fillStyle(0xc2341a); g.fillRect(44, 10, 10, 38); g.fillStyle(0xff7a1a, 0.8); g.fillRect(46, 14, 6, 30);
+        g.lineStyle(2, OLF); g.strokeRect(44, 10, 10, 38);
+        g.lineStyle(3, 0x9aa2aa); g.lineBetween(26, 4, 26, 50);
+        g.fillStyle(0x8a4a20); g.fillPoints([{ x: 16, y: 10 }, { x: 36, y: 10 }, { x: 32, y: 46 }, { x: 20, y: 46 }], true);
+        g.lineStyle(2, OLF); g.strokePoints([{ x: 16, y: 10 }, { x: 36, y: 10 }, { x: 32, y: 46 }, { x: 20, y: 46 }], true);
+        g.lineStyle(1.5, 0xb8702a); [16, 22, 28, 34, 40].forEach(y => g.lineBetween(18 + (y - 10) * 0.05, y, 34 - (y - 10) * 0.1, y));
+        g.fillStyle(0x5a2a10); g.fillRect(22, 18, 3, 6); g.fillRect(28, 30, 3, 5);
+        g.fillStyle(0xd8dce0); g.fillRect(10, 40, 12, 3);
     });
 
-    // Foco blanco que barre la pista del circo
-    mk('spot', 256, 256, g => {
-        for (let r = 128; r > 0; r -= 8) { g.fillStyle(0xfff4e8, 0.025); g.fillCircle(128, 128, r); }
+    // Calle: asfalto mojado, vereda de baldosas y paso cebra
+    const street = (key, base, seed) => mk(key, T, T, g => {
+        tile(g, base, 0x0a0a0c);
+        g.lineStyle(1, 0x0c0c10, 0.9); g.lineBetween(8 + seed * 4, 20, 22 + seed * 3, 30); g.lineBetween(22 + seed * 3, 30, 20, 44);
+        g.fillStyle(0x4a5a6a, 0.25); g.fillEllipse(42 - seed * 6, 46, 18, 6);
+        g.fillStyle(0x2a2a2e); g.fillCircle(14 + seed * 6, 52, 1.5); g.fillCircle(50, 14 + seed * 4, 1.2);
+    });
+    street('stAsphaltA', 0x26262b, 0); street('stAsphaltB', 0x232327, 3);
+    const sidewalk = (key, base) => mk(key, T, T, g => {
+        g.fillStyle(0x141416); g.fillRect(0, 0, T, T);
+        [[1, 1], [33, 1], [1, 33], [33, 33]].forEach(([x, y], i) => {
+            g.fillStyle(i % 3 ? base : base - 0x050505); g.fillRect(x, y, 30, 30);
+            g.fillStyle(0xffffff, 0.05); g.fillRect(x, y, 30, 2);
+        });
+        g.fillStyle(0x3a3a2a, 0.5); g.fillCircle(46, 18, 3);
+    });
+    sidewalk('stSidewalkA', 0x5a5a60); sidewalk('stSidewalkB', 0x55555a);
+    mk('stCross', T, T, g => {
+        tile(g, 0x26262b, 0x0a0a0c);
+        g.fillStyle(0xd8d8d0, 0.85); for (let y = 6; y < T; y += 16) g.fillRect(6, y, 52, 8);
+        g.fillStyle(0x26262b, 0.4); g.fillRect(30, 0, 6, T);
+    });
+    // Poste de luz con el foco amarillo
+    mk('stLamp', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 26, 8);
+        g.fillStyle(0x3a3d44); g.fillRect(29, 12, 6, 46); g.lineStyle(2, OLF); g.strokeRect(29, 12, 6, 46);
+        g.fillStyle(0x3a3d44); g.fillRect(29, 8, 22, 5); g.lineStyle(2, OLF); g.strokeRect(29, 8, 22, 5);
+        g.fillStyle(0xffd27a); g.fillEllipse(48, 15, 12, 6); g.fillStyle(0xfff2c0); g.fillEllipse(48, 15, 6, 3);
+        g.fillStyle(0x2a2d33); g.fillRect(26, 54, 12, 5);
+        g.fillStyle(0xefe3c8); g.fillRect(30, 30, 4, 8); g.fillStyle(0xc8102e); g.fillRect(30, 32, 4, 2);
+    });
+    // Autos estacionados (2 casillas): sedán y taxi amarillo
+    const car = (key, body, roofSign) => mk(key, 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(64, 54, 120, 14);
+        const shape = [{ x: 6, y: 46 }, { x: 8, y: 30 }, { x: 30, y: 26 }, { x: 44, y: 12 }, { x: 88, y: 12 }, { x: 102, y: 26 }, { x: 122, y: 30 }, { x: 122, y: 46 }];
+        g.fillStyle(body); g.fillPoints(shape, true); g.lineStyle(2, OLF); g.strokePoints(shape, true);
+        g.fillStyle(0x1a2430); g.fillPoints([{ x: 48, y: 16 }, { x: 64, y: 16 }, { x: 64, y: 27 }, { x: 36, y: 27 }], true);
+        g.fillPoints([{ x: 68, y: 16 }, { x: 86, y: 16 }, { x: 96, y: 27 }, { x: 68, y: 27 }], true);
+        g.fillStyle(0x000000, 0.25); g.fillRect(8, 38, 114, 8);
+        [30, 98].forEach(x => { g.fillStyle(0x16181c); g.fillCircle(x, 48, 9); g.lineStyle(2, OLF); g.strokeCircle(x, 48, 9); g.fillStyle(0x7a7f88); g.fillCircle(x, 48, 4); });
+        g.fillStyle(0xfff2a0); g.fillRect(118, 32, 4, 5); g.fillStyle(0xc8102e); g.fillRect(6, 32, 3, 5);
+        if (roofSign) { g.fillStyle(0xf4f0e4); g.fillRect(58, 6, 16, 6); g.lineStyle(1.5, OLF); g.strokeRect(58, 6, 16, 6); g.fillStyle(0x16181c); g.fillRect(61, 8, 10, 2); }
+    });
+    car('stCar', 0x6a1a24, false); car('stTaxi', 0xe8b818, true);
+    // Basurero municipal verde, parada de bus, persiana metálica, pared con afiches, kiosco cerrado, cono y valla
+    mk('stTrash', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 40, 9);
+        g.fillStyle(0x2a6a3a); g.fillRoundedRect(16, 18, 32, 40, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(16, 18, 32, 40, 4);
+        g.fillStyle(0x1f5a2e); g.fillRoundedRect(13, 12, 38, 9, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(13, 12, 38, 9, 3);
+        g.fillStyle(0xd8d8d0); g.fillRect(22, 30, 20, 3);
+        g.fillStyle(0x8a6a3a); g.fillRect(36, 8, 8, 6); g.fillStyle(0xd8d0b8); g.fillRect(20, 6, 9, 7);
+    });
+    mk('stBusStop', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(6, 54, 54, 8);
+        g.fillStyle(0x3a3d44); g.fillRect(8, 10, 4, 46); g.fillRect(52, 10, 4, 46);
+        g.fillStyle(0x2a5aa8); g.fillRect(4, 6, 56, 8); g.lineStyle(2, OLF); g.strokeRect(4, 6, 56, 8);
+        g.fillStyle(0xbcd4e2, 0.35); g.fillRect(12, 16, 40, 26); g.lineStyle(1.5, 0x9aa2aa); g.strokeRect(12, 16, 40, 26);
+        g.fillStyle(0x6a6f78); g.fillRect(14, 44, 36, 5); g.lineStyle(1.5, OLF); g.strokeRect(14, 44, 36, 5);
+        g.fillStyle(0xf4f0e4); g.fillRect(20, 20, 14, 18); g.fillStyle(0xc8102e); g.fillRect(20, 20, 14, 4);
+        g.fillStyle(0xefe3c8); g.fillRect(24, 8, 16, 3);
+    });
+    mk('stShutter', T, T, g => {
+        g.fillStyle(0x8a8478); g.fillRect(0, 0, T, T);
+        g.fillStyle(0x6a6f78); g.fillRect(4, 10, 56, 48); g.lineStyle(2, OLF); g.strokeRect(4, 10, 56, 48);
+        g.lineStyle(1, 0x4a4e56); for (let y = 14; y < 58; y += 4) g.lineBetween(4, y, 60, y);
+        g.fillStyle(0xc8102e); g.fillRect(4, 2, 56, 7); g.fillStyle(0xf4f0e4); g.fillRect(10, 4, 30, 3);
+        g.lineStyle(2, 0x1a1a1a, 0.8); g.lineBetween(12, 30, 22, 26); g.lineBetween(22, 26, 30, 34); g.lineBetween(36, 28, 50, 36);
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    mk('stPosters', T, T, g => {
+        g.fillStyle(0x8a7a68); g.fillRect(0, 0, T, T);
+        g.lineStyle(1, 0x6a5a48); for (let y = 8; y < T; y += 12) g.lineBetween(0, y, T, y);
+        [[6, 8, 18, 24, 0xf4f0e4], [26, 6, 16, 20, 0xffd23a], [44, 10, 16, 22, 0x4a8ad8], [10, 34, 20, 18, 0xff4fb8], [34, 32, 22, 20, 0xf4f0e4]].forEach(([x, y, w, h, c]) => {
+            g.fillStyle(c); g.fillRect(x, y, w, h); g.lineStyle(1, OLF); g.strokeRect(x, y, w, h);
+            g.fillStyle(0x1a1a1a); g.fillRect(x + 3, y + 4, w - 6, 2); g.fillRect(x + 3, y + 8, w - 9, 1.5);
+        });
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    mk('stKiosk', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(8, 54, 52, 8);
+        g.fillStyle(0x2a6a3a); g.fillRect(8, 14, 48, 42); g.lineStyle(2, OLF); g.strokeRect(8, 14, 48, 42);
+        g.fillStyle(0x6a6f78); g.fillRect(12, 20, 40, 26); g.lineStyle(1, 0x4a4e56); for (let y = 23; y < 46; y += 4) g.lineBetween(12, y, 52, y);
+        g.fillStyle(0xc8102e); g.fillPoints([{ x: 4, y: 16 }, { x: 60, y: 16 }, { x: 54, y: 6 }, { x: 10, y: 6 }], true);
+        g.lineStyle(2, OLF); g.strokePoints([{ x: 4, y: 16 }, { x: 60, y: 16 }, { x: 54, y: 6 }, { x: 10, y: 6 }], true);
+        g.fillStyle(0xf4f0e4); g.fillRect(22, 9, 20, 3); g.fillStyle(0xb8a040); g.fillRect(30, 46, 4, 4);
+    });
+    mk('stCone', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 34, 8);
+        g.fillStyle(0x16181c); g.fillRect(16, 50, 32, 6);
+        g.fillStyle(0xe8661a); g.fillTriangle(20, 50, 44, 50, 32, 12); g.lineStyle(2, OLF); g.strokeTriangle(20, 50, 44, 50, 32, 12);
+        g.fillStyle(0xf4f4f4); g.fillPoints([{ x: 26, y: 34 }, { x: 38, y: 34 }, { x: 40, y: 40 }, { x: 24, y: 40 }], true);
+    });
+    mk('stBarrier', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 56, 8);
+        g.lineStyle(4, 0x3a3d44); g.lineBetween(10, 30, 8, 58); g.lineBetween(54, 30, 56, 58);
+        g.fillStyle(0xe8c818); g.fillRect(4, 24, 56, 12); g.lineStyle(2, OLF); g.strokeRect(4, 24, 56, 12);
+        g.fillStyle(0x16181c); for (let x = 4; x < 60; x += 12) g.fillPoints([{ x, y: 24 }, { x: x + 6, y: 24 }, { x: x + 12, y: 36 }, { x: x + 6, y: 36 }], true);
+        g.fillStyle(0x2a5aa8); g.fillRect(14, 40, 36, 8); g.fillStyle(0xf4f0e4); g.fillRect(18, 42, 28, 3);
+    });
+    mk('stBollard', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 26, 8);
+        g.fillStyle(0x3a3d44); g.fillRoundedRect(24, 24, 16, 32, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(24, 24, 16, 32, 4);
+        g.fillStyle(0xe8c818); g.fillRect(24, 30, 16, 4); g.fillRect(24, 40, 16, 4);
+    });
+    // Parlante enorme de farra y puesto de canelazo humeando
+    mk('stSpeaker', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 44, 8);
+        g.fillStyle(0x16181c); g.fillRoundedRect(14, 6, 36, 52, 4); g.lineStyle(2, OLF); g.strokeRoundedRect(14, 6, 36, 52, 4);
+        [[32, 20, 7], [32, 42, 11]].forEach(([x, y, r]) => { g.fillStyle(0x2a2d33); g.fillCircle(x, y, r); g.lineStyle(2, 0x5a5f66); g.strokeCircle(x, y, r); g.fillStyle(0x0a0a0c); g.fillCircle(x, y, r * 0.4); });
+        g.fillStyle(0x3aff8a); g.fillRect(18, 9, 3, 2);
+    });
+    mk('stCanelazo', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(4, 54, 56, 8);
+        g.fillStyle(0x8a5a30); g.fillRect(4, 30, 56, 26); g.lineStyle(2, OLF); g.strokeRect(4, 30, 56, 26);
+        g.fillStyle(0xc8102e); g.fillRect(4, 40, 56, 5); g.fillStyle(0x2a5aa8); g.fillRect(4, 45, 56, 5);
+        g.fillStyle(0x5a5f66); g.fillRect(14, 16, 22, 14); g.lineStyle(2, OLF); g.strokeRect(14, 16, 22, 14);
+        g.fillStyle(0xc2341a); g.fillEllipse(25, 16, 22, 5);
+        g.fillStyle(0xd8dce4, 0.35); g.fillCircle(22, 8, 5); g.fillCircle(28, 3, 4);
+        [42, 48, 54].forEach(x => { g.fillStyle(0xf4f0e4, 0.85); g.fillRect(x - 2, 22, 5, 8); g.lineStyle(1, OLF); g.strokeRect(x - 2, 22, 5, 8); });
+    });
+    // Tarima con la banda y luces (2 casillas)
+    mk('stStage', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillRect(4, 54, 120, 8);
+        g.fillStyle(0x3a2412); g.fillRect(4, 36, 120, 20); g.lineStyle(2, OLF); g.strokeRect(4, 36, 120, 20);
+        g.fillStyle(0xc8102e); g.fillRect(4, 36, 120, 4); g.fillStyle(0x2a5aa8); g.fillRect(4, 40, 120, 3);
+        g.lineStyle(3, 0x3a3d44); g.lineBetween(10, 36, 10, 4); g.lineBetween(118, 36, 118, 4); g.lineBetween(10, 6, 118, 6);
+        [24, 48, 80, 104].forEach((x, i) => { g.fillStyle([0xff1f3d, 0x2a5aff, 0xffd23a, 0x3aff8a][i]); g.fillCircle(x, 9, 4); });
+        [[30, 0xd8b040], [64, 0x6a4422], [96, 0x9aa2aa]].forEach(([x, c]) => { g.fillStyle(c); g.fillEllipse(x, 30, 12, 8); g.lineStyle(1.5, OLF); g.strokeEllipse(x, 30, 12, 8); });
+        g.fillStyle(0x16181c); g.fillRect(14, 18, 12, 18); g.fillRect(102, 18, 12, 18);
+    });
+    // La chiva de la farra (2 casillas): bus de madera pintado de colores, abierto a los lados, con la banda en el techo
+    mk('chiva', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(64, 58, 124, 10);
+        g.fillStyle(0xc8102e); g.fillRect(8, 22, 112, 26); g.lineStyle(2, OLF); g.strokeRect(8, 22, 112, 26);
+        g.fillStyle(0xffd23a); g.fillRect(8, 38, 112, 4); g.fillStyle(0x2a5aa8); g.fillRect(8, 42, 112, 3); g.fillStyle(0x3a9a4a); g.fillRect(8, 45, 112, 3);
+        for (let x = 14; x < 104; x += 15) { g.fillStyle(0x1a0e08); g.fillRect(x, 25, 11, 12); g.fillStyle(0xffd27a, 0.5); g.fillRect(x + 1, 26, 9, 10); }
+        g.fillStyle(0xffd23a); g.fillRect(106, 26, 14, 20); g.lineStyle(2, OLF); g.strokeRect(106, 26, 14, 20);
+        g.fillStyle(0x1a2430); g.fillRect(108, 28, 10, 8); g.fillStyle(0xfff2a0); g.fillRect(118, 40, 3, 4);
+        g.fillStyle(0x6a4422); g.fillRect(6, 18, 116, 5); g.lineStyle(2, OLF); g.strokeRect(6, 18, 116, 5);
+        g.lineStyle(2, 0x6a4422); [10, 40, 70, 100, 120].forEach(x => g.lineBetween(x, 18, x, 8)); g.lineBetween(10, 8, 120, 8);
+        [22, 34, 52, 66, 84].forEach((x, i) => { g.fillStyle([0x23262e, 0xc2172f, 0x2a5aa8, 0xd8b040, 0x3a9a4a][i]); g.fillRect(x - 3, 10, 6, 8); g.fillStyle(0xb07c56); g.fillCircle(x, 8, 3); });
+        g.lineStyle(1, 0xffffff, 0.8); for (let x = 12; x < 120; x += 9) { g.fillStyle([0xff1f3d, 0xffd23a, 0x3aff8a, 0x2a5aff][(x / 9 | 0) % 4]); g.fillCircle(x, 20, 1.8); }
+        [30, 100].forEach(x => { g.fillStyle(0x16181c); g.fillCircle(x, 50, 8); g.lineStyle(2, OLF); g.strokeCircle(x, 50, 8); g.fillStyle(0xc8102e); g.fillCircle(x, 50, 3.5); });
+    });
+
+    // El bar de estudiantes: piso de tablas pegajoso, barra con grifos, rocola, billar, botellas...
+    const barFloor = (key, base, seed) => mk(key, T, T, g => {
+        g.fillStyle(0x100a06); g.fillRect(0, 0, T, T);
+        for (let i = 0; i < 4; i++) {
+            g.fillStyle(i % 2 ? base : base - 0x050302); g.fillRect(1, i * 16 + 1, T - 2, 14);
+            const j = 12 + ((i * 19 + seed * 13) % 38); g.fillStyle(0x100a06); g.fillRect(j, i * 16 + 1, 2, 14);
+        }
+        g.fillStyle(0x6a4a14, 0.4); g.fillEllipse(22 + seed * 14, 38 - seed * 8, 14, 6);
+        g.fillStyle(0xd8d0b8, 0.6); g.fillRect(44 - seed * 20, 12, 3, 2);
+    });
+    barFloor('brFloorA', 0x3a2618, 0); barFloor('brFloorB', 0x362416, 1);
+    mk('brCounter', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(0, 50, T, 12);
+        g.fillStyle(0x4a2e18); g.fillRect(0, 22, T, 36); g.lineStyle(2, OLF); g.strokeRect(0, 22, T, 36);
+        g.fillStyle(0x6a4424); g.fillRect(0, 16, T, 8); g.lineStyle(2, OLF); g.strokeRect(0, 16, T, 8);
+        g.lineStyle(1, 0x2a1a0c); [16, 32, 48].forEach(x => g.lineBetween(x, 26, x, 56));
+        g.fillStyle(0x7a5a2e, 0.85); g.fillRect(14, 6, 7, 11); g.fillStyle(0xf4f0e4); g.fillRect(14, 6, 7, 3);
+        g.fillStyle(0x2a5a2a); g.fillRect(40, 4, 5, 13); g.fillRect(41, 1, 3, 4);
+    });
+    mk('brTaps', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(0, 50, T, 12);
+        g.fillStyle(0x4a2e18); g.fillRect(0, 22, T, 36); g.lineStyle(2, OLF); g.strokeRect(0, 22, T, 36);
+        g.fillStyle(0x6a4424); g.fillRect(0, 16, T, 8); g.lineStyle(2, OLF); g.strokeRect(0, 16, T, 8);
+        g.fillStyle(0x9aa2aa); g.fillRect(10, 8, 44, 6); g.lineStyle(1.5, OLF); g.strokeRect(10, 8, 44, 6);
+        [18, 32, 46].forEach((x, i) => { g.fillStyle([0xd8a83a, 0x3a1a0a, 0xc8102e][i]); g.fillRect(x - 2, 0, 5, 9); g.fillStyle(0x9aa2aa); g.fillRect(x - 1, 14, 3, 4); });
+        g.fillStyle(0x16181c); g.fillRect(4, 30, 56, 2);
+    });
+    mk('brJukebox', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(8, 54, 50, 8);
+        g.fillStyle(0x6a1a24); g.fillRoundedRect(10, 6, 44, 52, { tl: 20, tr: 20, bl: 3, br: 3 }); g.lineStyle(2, OLF); g.strokeRoundedRect(10, 6, 44, 52, { tl: 20, tr: 20, bl: 3, br: 3 });
+        g.lineStyle(3, 0xffd23a); g.beginPath(); g.arc(32, 26, 16, Math.PI, 0); g.strokePath();
+        g.fillStyle(0x1a2430); g.fillRect(18, 24, 28, 12); g.fillStyle(0x3aff8a, 0.6); g.fillRect(20, 27, 12, 2); g.fillRect(20, 31, 18, 2);
+        g.fillStyle(0xff4fb8); [18, 46].forEach(x => g.fillRect(x - 1, 38, 3, 16));
+        g.fillStyle(0x2a2d33); g.fillRect(22, 42, 20, 10);
+    });
+    mk('brDart', T, T, g => {
+        g.fillStyle(0x3a2a1e); g.fillRect(0, 0, T, T);
+        g.lineStyle(1, 0x2a1a10); [16, 32, 48].forEach(x => g.lineBetween(x, 0, x, T));
+        [[16, 0x16181c], [12, 0xc8102e], [8, 0xf4f0e4], [4, 0x2a6a3a], [2, 0xc8102e]].forEach(([r, c]) => { g.fillStyle(c); g.fillCircle(32, 28, r); });
+        g.lineStyle(2, OLF); g.strokeCircle(32, 28, 16);
+        g.lineStyle(1.5, 0xd8b040); g.lineBetween(36, 24, 44, 18); g.lineBetween(28, 32, 22, 38);
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    mk('brShelf', T, T, g => {
+        g.fillStyle(0x2a1a10); g.fillRect(0, 0, T, T);
+        g.fillStyle(0x4a2e18); g.fillRect(2, 26, 60, 4); g.fillRect(2, 50, 60, 4);
+        [[8, 0x2a5a2a], [16, 0xd8a83a], [24, 0x6a1a24], [32, 0xd8e8e0], [40, 0x3a1a0a], [48, 0x2a5a2a], [56, 0xd8a83a]].forEach(([x, c], i) => {
+            g.fillStyle(c, 0.9); g.fillRect(x - 3, 10 + (i % 2) * 3, 6, 16 - (i % 2) * 3); g.fillRect(x - 1, 6 + (i % 2) * 3, 2, 5);
+            g.fillStyle(c, 0.9); g.fillRect(x - 3, 36 + (i % 3) * 2, 6, 14 - (i % 3) * 2);
+        });
+        g.fillStyle(0xff4fb8, 0.8); g.fillRect(4, 2, 56, 3);
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    mk('brTable', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 56, 12);
+        [[10, 30], [54, 30], [32, 54]].forEach(([x, y]) => { g.fillStyle(0x3a2412); g.fillCircle(x, y, 7); g.lineStyle(2, OLF); g.strokeCircle(x, y, 7); });
+        g.fillStyle(0x5a3a1e); g.fillCircle(32, 32, 18); g.lineStyle(2, OLF); g.strokeCircle(32, 32, 18);
+        [[24, 24, 0x7a5a2e], [32, 22, 0x2a5a2a], [40, 26, 0x7a5a2e]].forEach(([x, y, c]) => { g.fillStyle(c, 0.9); g.fillRect(x - 2, y, 5, 11); g.fillRect(x - 1, y - 4, 3, 5); });
+        g.fillStyle(0x2a2a2a); g.fillRect(26, 38, 10, 2); g.fillStyle(0xd8d0b8); g.fillCircle(42, 38, 3);
+    });
+    mk('brPool', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillRect(6, 52, 118, 10);
+        g.fillStyle(0x4a2e18); g.fillRect(4, 10, 120, 42); g.lineStyle(2, OLF); g.strokeRect(4, 10, 120, 42);
+        g.fillStyle(0x1f6a3a); g.fillRect(12, 16, 104, 30);
+        [[12, 16], [64, 16], [116, 16], [12, 46], [64, 46], [116, 46]].forEach(([x, y]) => { g.fillStyle(0x0a0a0a); g.fillCircle(x, y, 4); });
+        [[40, 30, 0xf4f4f4], [80, 26, 0xffd23a], [86, 32, 0xc8102e], [92, 28, 0x2a5aa8], [86, 22, 0x16181c]].forEach(([x, y, c]) => { g.fillStyle(c); g.fillCircle(x, y, 3); });
+        g.lineStyle(3, 0xd8b878); g.lineBetween(20, 40, 38, 31);
+    });
+    mk('brCrates', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 56, 10);
+        [[6, 30, 0xc8a020], [32, 32, 0xc8102e], [18, 8, 0xc8a020]].forEach(([x, y, c]) => {
+            g.fillStyle(c); g.fillRect(x, y, 26, 24); g.lineStyle(2, OLF); g.strokeRect(x, y, 26, 24);
+            g.fillStyle(0x7a5a2e); for (let k = 0; k < 4; k++) g.fillCircle(x + 5 + k * 5.5, y + 6, 2);
+            g.fillStyle(0x000000, 0.25); g.fillRect(x + 2, y + 14, 22, 3);
+        });
+    });
+    mk('brSofa', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 60, 10);
+        g.fillStyle(0x4a1a2a); g.fillRoundedRect(4, 16, 56, 22, 6); g.lineStyle(2, OLF); g.strokeRoundedRect(4, 16, 56, 22, 6);
+        g.fillStyle(0x5a2234); g.fillRoundedRect(4, 32, 56, 22, 6); g.lineStyle(2, OLF); g.strokeRoundedRect(4, 32, 56, 22, 6);
+        g.lineStyle(1, 0x2a0a14); g.lineBetween(32, 34, 32, 52);
+        g.fillStyle(0xd8d0b8); g.fillRect(40, 30, 8, 3); g.fillStyle(0x6a4a14, 0.6); g.fillEllipse(20, 44, 10, 5);
+    });
+
+    // El campus de noche: fachada de la facultad, busto, pileta, bicicletero y el tablero de anuncios
+    const facade = (key, entrance) => mk(key, T, T, g => {
+        g.fillStyle(0xb8ae98); g.fillRect(0, 0, T, T);
+        g.lineStyle(1, 0x9a907a); for (let y = 10; y < T; y += 10) g.lineBetween(0, y, T, y);
+        if (entrance) {
+            g.fillStyle(0x3a2412); g.fillRect(16, 22, 32, 36); g.lineStyle(2, OLF); g.strokeRect(16, 22, 32, 36);
+            g.lineStyle(1, 0x2a1a0c); g.lineBetween(32, 22, 32, 58);
+            g.fillStyle(0x2a5aa8); g.fillRect(6, 4, 52, 12); g.lineStyle(2, OLF); g.strokeRect(6, 4, 52, 12);
+            g.fillStyle(0xf4f0e4); g.fillRect(12, 8, 40, 4);
+        } else {
+            [[8, 10], [36, 10], [8, 34], [36, 34]].forEach(([x, y], i) => {
+                g.fillStyle(i === 1 ? 0xd8a83a : 0x1a2430); g.fillRect(x, y, 20, 16); g.lineStyle(2, OLF); g.strokeRect(x, y, 20, 16);
+                g.lineStyle(1, 0x9a907a); g.lineBetween(x + 10, y, x + 10, y + 16);
+            });
+        }
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    facade('ucFacade', false); facade('ucEntrance', true);
+    mk('ucStatue', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 44, 10);
+        g.fillStyle(0x8a8478); g.fillRect(18, 34, 28, 24); g.lineStyle(2, OLF); g.strokeRect(18, 34, 28, 24);
+        g.fillStyle(0x9a948a); g.fillRect(14, 30, 36, 6); g.lineStyle(2, OLF); g.strokeRect(14, 30, 36, 6);
+        g.fillStyle(0x4a6a5a); g.fillEllipse(32, 26, 24, 10); g.fillCircle(32, 14, 8); g.lineStyle(2, OLF); g.strokeCircle(32, 14, 8);
+        g.fillStyle(0x5a7a6a); g.fillCircle(29, 12, 3);
+        g.fillStyle(0xd8d0b8); g.fillRect(24, 42, 16, 3);
+    });
+    mk('ucFountain', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 60, 14);
+        g.fillStyle(0x8a8478); g.fillEllipse(32, 44, 56, 22); g.lineStyle(2, OLF); g.strokeEllipse(32, 44, 56, 22);
+        g.fillStyle(0x2a4a6a); g.fillEllipse(32, 43, 46, 15);
+        g.fillStyle(0x8a8478); g.fillRect(28, 20, 8, 22); g.fillEllipse(32, 22, 22, 7);
+        g.fillStyle(0xaee0ff, 0.6); g.fillRect(31, 8, 2, 14); g.fillCircle(26, 14, 1.5); g.fillCircle(38, 12, 1.5);
+        g.fillStyle(0x7ab0d8, 0.5); g.fillEllipse(30, 44, 16, 4);
+    });
+    mk('ucBikes', T, T, g => {
+        g.fillStyle(0x000000, 0.35); g.fillRect(4, 52, 56, 8);
+        g.lineStyle(3, 0x7a7f88); [12, 28, 44].forEach(x => { g.beginPath(); g.arc(x + 4, 50, 8, Math.PI, 0); g.strokePath(); });
+        [[18, 0xc8102e], [42, 0x2a5aa8]].forEach(([x, c]) => {
+            g.lineStyle(2, 0x16181c); g.strokeCircle(x - 10, 40, 8); g.strokeCircle(x + 10, 40, 8);
+            g.lineStyle(2.5, c); g.lineBetween(x - 10, 40, x, 30); g.lineBetween(x, 30, x + 10, 40); g.lineBetween(x - 4, 30, x + 6, 30);
+        });
+    });
+    mk('ucBoard', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(8, 54, 50, 8);
+        g.fillStyle(0x3a2412); g.fillRect(10, 34, 4, 22); g.fillRect(50, 34, 4, 22);
+        g.fillStyle(0x8a5a30); g.fillRect(4, 6, 56, 32); g.lineStyle(2, OLF); g.strokeRect(4, 6, 56, 32);
+        g.fillStyle(0xc89a5a); g.fillRect(7, 9, 50, 26);
+        [[9, 11, 14, 12, 0xf4f0e4], [25, 10, 12, 16, 0xffd23a], [39, 12, 16, 10, 0xff4fb8], [12, 25, 18, 8, 0x9fd3ff], [34, 24, 14, 9, 0xf4f0e4]].forEach(([x, y, w, h, c]) => {
+            g.fillStyle(c); g.fillRect(x, y, w, h); g.fillStyle(0xc8102e); g.fillCircle(x + w / 2, y + 1, 1.2);
+        });
+        g.fillStyle(0xf4f0e4); g.fillRect(14, 28, 10, 2);
+    });
+    // ---------- Caso 2 (Ibarra): la casa de Don Efraín junto al río Tahuando ----------
+    // Cruz de madera clavada en la tierra; lean la inclina (radianes), s es la escala
+    const crossShape = (g, x, y, s, wood, lean = 0) => {
+        const at = (dx, dy) => ({ x: x + dx * Math.cos(lean) - dy * Math.sin(lean), y: y + dx * Math.sin(lean) + dy * Math.cos(lean) });
+        const beam = (x0, y0, x1, y1) => {
+            const p = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
+            g.fillStyle(wood); g.fillPoints(p, true); g.lineStyle(2, OLF); g.strokePoints(p, true);
+        };
+        beam(-3 * s, -30 * s, 3 * s, 4 * s); beam(-12 * s, -22 * s, 12 * s, -16 * s);
+    };
+    // Montículo de tierra removida
+    const mound = (g, x, y, w) => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(x + 2, y + 3, w + 6, 12);
+        g.fillStyle(0x3a2c1c); g.fillEllipse(x, y, w, 12); g.fillStyle(0x4a3a26); g.fillEllipse(x - 3, y - 2, w * 0.6, 5);
+    };
+    // Las cruces del patio: sin nombres ni fechas
+    mk('ibCrossA', T, T, g => {
+        mound(g, 32, 54, 40);
+        crossShape(g, 32, 54, 1.25, 0x6a4a2a);
+        g.fillStyle(0x3a5a2a); g.fillRect(25, 49, 1.5, 6); g.fillRect(28, 50, 1.5, 5);
+        g.fillStyle(0x6a1a2a); g.fillCircle(25, 49, 3); g.fillStyle(0x8a2a3a); g.fillCircle(28.5, 50, 2.5);
+    });
+    mk('ibCrossB', T, T, g => {
+        mound(g, 30, 54, 50);
+        crossShape(g, 19, 52, 0.9, 0x5a3e22, -0.28);
+        crossShape(g, 40, 54, 1.1, 0x6a4a2a, 0.06);
+        g.lineStyle(1.5, 0xd8d0c0); g.beginPath(); g.arc(40, 34, 7, 0.15, Math.PI - 0.15); g.strokePath();
+        g.fillStyle(0xd8d0c0); g.fillRect(39, 40, 2, 6); g.fillRect(37, 42, 6, 1.5);
+    });
+    mk('ibCrossC', T, T, g => {
+        mound(g, 32, 54, 44);
+        crossShape(g, 32, 54, 1.15, 0xd8d0c0);
+        g.fillStyle(0x8f0a1e, 0.7); g.fillRect(30, 40, 4, 3);
+        [[21, 48, 0xff4fb8], [25, 45, 0xffd23a], [39, 47, 0x4a8ad8], [43, 50, 0xff4fb8]].forEach(([x, y, c]) => {
+            g.fillStyle(0x2f6a3c); g.fillRect(x - 0.5, y, 1.5, 7);
+            g.fillStyle(c); g.fillCircle(x, y, 3); g.lineStyle(1, OLF); g.strokeCircle(x, y, 3);
+        });
+        g.fillStyle(0xaee0ff, 0.45); g.fillRect(47, 44, 7, 10); g.lineStyle(1, OLF); g.strokeRect(47, 44, 7, 10);
+        g.fillStyle(0xffb020); g.fillEllipse(50.5, 42, 3, 6); g.fillStyle(0xfff2a0); g.fillEllipse(50.5, 43, 1.5, 3);
+    });
+    // Eucalipto: tronco claro que se pela y copa gris verdosa
+    mk('ibEuca', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(34, 58, 46, 10);
+        g.fillStyle(0xc8bfa8); g.fillRect(28, 30, 8, 28); g.lineStyle(2, OLF); g.strokeRect(28, 30, 8, 28);
+        g.fillStyle(0x8a7a62); g.fillRect(30, 38, 3, 6); g.fillRect(32, 48, 3, 5);
+        [[20, 24, 13], [44, 22, 13], [32, 14, 14], [31, 28, 10]].forEach(([x, y, r]) => {
+            g.fillStyle(0x3e5a4a); g.fillCircle(x, y, r); g.lineStyle(2, OLF); g.strokeCircle(x, y, r);
+        });
+        g.fillStyle(0x5a7a66); [[18, 20, 6], [32, 10, 7], [44, 18, 6]].forEach(([x, y, r]) => g.fillCircle(x, y, r));
+        g.fillStyle(0x7a9a86); [[16, 18, 2], [30, 8, 3], [42, 16, 2]].forEach(([x, y, r]) => g.fillCircle(x, y, r));
+    });
+    // Penco (cabuya) con su chaguarquero
+    mk('ibPenco', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 52, 12);
+        const leaf = (a, len, c) => {
+            const bx = 32, by = 52, nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5;
+            const p = [{ x: bx + nx, y: by + ny }, { x: bx + Math.cos(a) * len, y: by + Math.sin(a) * len * 0.8 }, { x: bx - nx, y: by - ny }];
+            g.fillStyle(c); g.fillPoints(p, true); g.lineStyle(1.5, OLF); g.strokePoints(p, true);
+        };
+        [-2.9, -0.25, -2.4, -0.7, -1.95, -1.2, -1.57].forEach((a, i) => leaf(a, 22 + (i % 3) * 5, i % 2 ? 0x4a7a6a : 0x5a8a7a));
+        g.lineStyle(3, OLF); g.lineBetween(36, 44, 44, 3); g.lineStyle(1.5, 0x8a7a4a); g.lineBetween(36, 44, 44, 3);
+        g.fillStyle(0xb8a040); [[44, 4], [41, 10], [46, 12]].forEach(([x, y]) => g.fillCircle(x, y, 2.5));
+    });
+    // Letrero pintado a mano: "PROHIBIDO PASAR"
+    {
+        const t = scene.textures.createCanvas('ibSign', T, T), c = t.getContext();
+        c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(18, 56, 30, 6);
+        c.fillStyle = '#3a2414'; c.fillRect(30, 30, 5, 30);
+        c.save(); c.translate(32, 22); c.rotate(-0.06);
+        c.fillStyle = '#8a7a5a'; c.fillRect(-28, -14, 56, 28);
+        c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(-28, -1, 56, 1);
+        c.strokeStyle = '#140a0c'; c.lineWidth = 2; c.strokeRect(-28, -14, 56, 28);
+        c.fillStyle = '#8f0a1e'; c.font = 'bold 10px Impact, sans-serif'; c.textAlign = 'center';
+        c.fillText('PROHIBIDO', 0, -2); c.fillText('PASAR', 0, 10);
+        c.fillRect(14, 10, 2, 7); c.beginPath(); c.arc(15, 17, 1.5, 0, 7); c.fill();
+        c.restore(); t.refresh();
+    }
+    // Furgoneta del equipo de filmación (2 casillas), varada con el capó abierto
+    mk('ibVan', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(66, 56, 124, 14);
+        const body = [{ x: 6, y: 50 }, { x: 6, y: 22 }, { x: 22, y: 8 }, { x: 110, y: 8 }, { x: 122, y: 22 }, { x: 122, y: 50 }];
+        g.fillStyle(0xd8dad4); g.fillPoints(body, true);
+        g.fillStyle(0xb8bab4); g.fillRect(6, 40, 116, 10);
+        g.lineStyle(2, OLF); g.strokePoints(body, true);
+        g.fillStyle(0x1a2430); g.fillPoints([{ x: 24, y: 12 }, { x: 46, y: 12 }, { x: 46, y: 28 }, { x: 12, y: 28 }], true);
+        g.fillRect(52, 12, 20, 16); g.fillRect(76, 12, 18, 16);
+        g.fillStyle(0x2a3a4a); g.fillRect(100, 12, 14, 16);
+        g.lineStyle(1.5, OLF); g.lineBetween(48, 10, 48, 48); g.lineBetween(96, 10, 96, 48);
+        g.fillStyle(0xc2172f); g.fillRect(52, 32, 42, 5);
+        g.fillStyle(0x2a2d33); g.fillRect(54, 39, 14, 2); g.fillRect(70, 39, 20, 2);
+        [28, 100].forEach(x => {
+            g.fillStyle(0x16181c); g.fillCircle(x, 52, 9); g.lineStyle(2, OLF); g.strokeCircle(x, 52, 9);
+            g.fillStyle(0x7a7f88); g.fillCircle(x, 52, 4);
+        });
+        g.fillStyle(0xfff2a0); g.fillRect(118, 26, 4, 6); g.fillStyle(0xffb020); g.fillRect(6, 28, 3, 5);
+        const hood = [{ x: 110, y: 8 }, { x: 122, y: 0 }, { x: 127, y: 5 }, { x: 122, y: 22 }];
+        g.fillStyle(0xc8cac4); g.fillPoints(hood, true); g.lineStyle(2, OLF); g.strokePoints(hood, true);
+        g.fillStyle(0x8a929a, 0.35); g.fillCircle(118, 4, 5); g.fillCircle(112, 0, 4);
+    });
+    // Estuches de equipo (luces, lentes, trípodes)
+    const flightCase = (g, x, y, w, h, c = 0x24262c) => {
+        g.fillStyle(c); g.fillRect(x, y, w, h); g.lineStyle(2, OLF); g.strokeRect(x, y, w, h);
+        g.fillStyle(0x9aa2aa); [[x, y], [x + w - 5, y], [x, y + h - 5], [x + w - 5, y + h - 5]].forEach(([a, b]) => g.fillRect(a, b, 5, 5));
+        g.fillStyle(0x6a6f78); g.fillRect(x + w / 2 - 6, y + 3, 12, 3);
+    };
+    mk('ibCases', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillRect(8, 52, 114, 10);
+        flightCase(g, 8, 28, 44, 26); flightCase(g, 54, 34, 34, 20); flightCase(g, 14, 10, 32, 18, 0x2e3038); flightCase(g, 90, 22, 30, 32);
+        g.fillStyle(0xffd23a); g.fillRect(60, 40, 16, 6); g.fillStyle(0x16181c); g.fillRect(62, 42, 12, 1.5);
+        g.fillStyle(0xf4f0e4); g.fillRect(18, 36, 14, 8); g.fillStyle(0xc2172f); g.fillRect(18, 36, 14, 3);
+    });
+    mk('ibCaseSmall', T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 56, 56, 10);
+        flightCase(g, 8, 26, 48, 28); flightCase(g, 14, 10, 34, 18, 0x2e3038);
+        g.fillStyle(0xffd23a); g.fillRect(14, 36, 16, 6);
+    });
+    // La casa de Don Efraín (2 casillas): adobe encalado, techo de teja, ventana encendida y alguien en la otra
+    mk('ibHouse', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillRect(6, 54, 120, 8);
+        g.fillStyle(0xcfc4ac); g.fillRect(6, 20, 116, 36);
+        g.fillStyle(0x8a6a4a, 0.5); [[14, 44, 10, 6], [100, 26, 12, 7], [76, 48, 8, 5]].forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
+        g.fillStyle(0x6a3a1e, 0.45); g.fillRect(6, 50, 116, 6);
+        g.lineStyle(2, OLF); g.strokeRect(6, 20, 116, 36);
+        const roof = [{ x: 0, y: 22 }, { x: 14, y: 2 }, { x: 114, y: 2 }, { x: 128, y: 22 }];
+        g.fillStyle(0x9a3a1e); g.fillPoints(roof, true);
+        g.lineStyle(1, 0x6a2410); for (let x = 10; x < 120; x += 7) g.lineBetween(x, 21, x + (x - 64) * 0.18, 3);
+        g.lineBetween(7, 12, 121, 12);
+        g.lineStyle(2, OLF); g.strokePoints(roof, true);
+        g.fillStyle(0x4a2e18); g.fillRect(56, 30, 18, 26); g.lineStyle(2, OLF); g.strokeRect(56, 30, 18, 26);
+        g.lineStyle(1, 0x2a1a0c); g.lineBetween(62, 31, 62, 55); g.lineBetween(68, 31, 68, 55);
+        g.fillStyle(0x3a2412); g.fillRect(64, 22, 2, 7); g.fillRect(62, 24, 6, 2);
+        g.fillStyle(0x3a2412); g.fillRect(16, 28, 26, 16); g.fillStyle(0xd8a83a); g.fillRect(19, 31, 20, 10);
+        g.fillStyle(0x3a2412); g.fillRect(28, 31, 2, 10); g.fillRect(19, 35, 20, 2);
+        g.fillStyle(0x3a2412); g.fillRect(88, 28, 26, 16); g.fillStyle(0x6a4a24); g.fillRect(91, 31, 20, 10);
+        g.fillStyle(0x140a06); g.fillCircle(101, 35, 3.5); g.fillRect(96, 38, 10, 3);
+    });
+    // Damajuanas de puntas forradas de mimbre y una botella sin etiqueta
+    mk('ibJugs', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 56, 56, 10);
+        [[20, 0x8a6a3a, 0], [44, 0x7a5a2e, 2]].forEach(([x, c, d]) => {
+            g.fillStyle(c); g.fillEllipse(x, 42 - d, 22, 26); g.lineStyle(2, OLF); g.strokeEllipse(x, 42 - d, 22, 26);
+            g.lineStyle(1, 0x5a3a1e); for (let k = -6; k <= 6; k += 4) g.lineBetween(x + k, 32 - d, x + k, 53 - d);
+            g.fillStyle(0xd8e8e0, 0.5); g.fillRect(x - 3, 20 - d, 6, 10); g.lineStyle(1.5, OLF); g.strokeRect(x - 3, 20 - d, 6, 10);
+            g.fillStyle(0x6a4a2a); g.fillRect(x - 3, 17 - d, 6, 4);
+        });
+        g.fillStyle(0xd8e8e0, 0.6); g.fillRect(29, 34, 7, 20); g.lineStyle(1.5, OLF); g.strokeRect(29, 34, 7, 20);
+        g.fillStyle(0xe8e0c8); g.fillRect(29, 42, 7, 5);
+    });
+    // Cámara de cine en su trípode, todavía grabando
+    mk('ibTripod', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 46, 8);
+        const legs = [[14, 58], [32, 60], [50, 58]];
+        g.lineStyle(4, OLF); legs.forEach(([x, y]) => g.lineBetween(32, 30, x, y));
+        g.lineStyle(2, 0x7a7f88); legs.forEach(([x, y]) => g.lineBetween(32, 30, x, y));
+        g.fillStyle(0x2a2d33); g.fillRoundedRect(16, 16, 30, 16, 3); g.lineStyle(2, OLF); g.strokeRoundedRect(16, 16, 30, 16, 3);
+        g.fillStyle(0x16181c); g.fillRect(46, 18, 12, 12); g.lineStyle(2, OLF); g.strokeRect(46, 18, 12, 12);
+        g.fillStyle(0x3a6ad8, 0.8); g.fillRect(56, 20, 2, 8);
+        [24, 37].forEach(x => {
+            g.fillStyle(0x16181c); g.fillCircle(x, 10, 6.5); g.lineStyle(1.5, 0x5a5f66); g.strokeCircle(x, 10, 6.5);
+            g.fillStyle(0x5a5f66); g.fillCircle(x, 10, 1.5);
+        });
+        g.fillStyle(0xff1f3d); g.fillCircle(20, 21, 2);
+    });
+    // Luz de rodaje en su soporte, con las aletas abiertas
+    mk('ibLightStand', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 40, 8);
+        g.lineStyle(3, OLF); g.lineBetween(32, 44, 18, 58); g.lineBetween(32, 44, 46, 58); g.lineBetween(32, 22, 32, 58);
+        g.lineStyle(1.5, 0x9aa2aa); g.lineBetween(32, 44, 18, 58); g.lineBetween(32, 44, 46, 58); g.lineBetween(32, 22, 32, 56);
+        g.fillStyle(0x16181c);
+        g.fillPoints([{ x: 20, y: 8 }, { x: 12, y: 4 }, { x: 12, y: 28 }, { x: 20, y: 24 }], true);
+        g.fillPoints([{ x: 44, y: 8 }, { x: 52, y: 4 }, { x: 52, y: 28 }, { x: 44, y: 24 }], true);
+        g.fillStyle(0x2a2d33); g.fillRect(20, 6, 24, 20); g.lineStyle(2, OLF); g.strokeRect(20, 6, 24, 20);
+        g.fillStyle(0xfff6d0); g.fillRect(23, 9, 18, 14);
+    });
+    // Silla de director con el guion olvidado
+    mk('ibChair', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 40, 8);
+        g.lineStyle(4, OLF); g.lineBetween(18, 36, 46, 58); g.lineBetween(46, 36, 18, 58);
+        g.lineStyle(2, 0x8a6a3a); g.lineBetween(18, 36, 46, 58); g.lineBetween(46, 36, 18, 58);
+        g.fillStyle(0x8a6a3a); g.fillRect(14, 10, 4, 48); g.fillRect(46, 10, 4, 48);
+        g.lineStyle(1.5, OLF); g.strokeRect(14, 10, 4, 48); g.strokeRect(46, 10, 4, 48);
+        g.fillStyle(0xb3123a); g.fillRect(18, 12, 28, 12); g.fillRect(18, 32, 28, 6);
+        g.lineStyle(1.5, OLF); g.strokeRect(18, 12, 28, 12); g.strokeRect(18, 32, 28, 6);
+        g.fillStyle(0xefe3c8); g.fillRect(22, 16, 20, 2); g.fillRect(24, 20, 16, 1.5);
+        g.fillStyle(0xf4f0e4); g.fillRect(34, 28, 12, 5); g.lineStyle(1, OLF); g.strokeRect(34, 28, 12, 5);
+    });
+
+    // Patio de las cruces: pasto embarrado, corredor de cemento bajo el alero y paredes de adobe con teja
+    const yardGrass = (key, base, seed) => mk(key, T, T, g => {
+        tile(g, base, 0x0a0c08);
+        g.lineStyle(1, 0x3a4a26, 0.9);
+        for (let i = 0; i < 9; i++) {
+            const x = 6 + ((i * 23 + seed * 11) % 52), y = 10 + ((i * 37 + seed * 7) % 46);
+            g.lineBetween(x, y, x - 2, y - 5); g.lineBetween(x, y, x + 2, y - 4);
+        }
+        g.fillStyle(0x2a2418, 0.9); g.fillEllipse(18 + seed * 5, 44 - seed * 3, 16, 6);
+        g.fillStyle(0x6a7a8a, 0.25); g.fillEllipse(42 - seed * 4, 22 + seed * 4, 12, 4);
+    });
+    yardGrass('ydGrassA', 0x1c2214, 0); yardGrass('ydGrassB', 0x20261a, 3);
+    const porch = (key, base, seed) => mk(key, T, T, g => {
+        tile(g, base, 0x14100c);
+        g.lineStyle(1, 0x2a221a, 0.8); g.lineBetween(10 + seed * 8, 8, 20 + seed * 6, 30); g.lineBetween(20 + seed * 6, 30, 16, 44);
+        g.fillStyle(0x6a1a14, 0.35); g.fillEllipse(44 - seed * 10, 46, 12, 5);
+    });
+    porch('ydPorchA', 0x5a5248, 0); porch('ydPorchB', 0x544c42, 2);
+    const adobeWall = (key, win) => mk(key, T, T, g => {
+        g.fillStyle(0xcfc4ac); g.fillRect(0, 0, T, T);
+        g.fillStyle(0x8a6a4a, 0.45); g.fillRect(win ? 52 : 12, 10, 10, 7); g.fillRect(30, 2, 9, 4);
+        g.lineStyle(1, 0x9a8a70); g.lineBetween(4, 30, 14, 36);
+        if (win) {
+            g.fillStyle(0x3a2412); g.fillRect(14, 6, 36, 32); g.fillStyle(0xd8a83a, 0.9); g.fillRect(18, 10, 28, 24);
+            g.fillStyle(0x1a0e08, 0.9); g.fillCircle(38, 20, 4.5); g.fillRect(32, 24, 12, 10);
+            g.fillStyle(0x3a2412); g.fillRect(31, 10, 2, 24); g.fillRect(18, 21, 28, 2);
+            g.lineStyle(2, OLF); g.strokeRect(14, 6, 36, 32);
+        }
+        g.fillStyle(0x9a3a1e); g.fillRect(0, 42, T, 16);
+        g.lineStyle(1, 0x6a2410); for (let x = 0; x < T; x += 8) { g.lineBetween(x, 42, x, 58); g.beginPath(); g.arc(x + 4, 58, 4, Math.PI, 0); g.strokePath(); }
+        g.lineStyle(2, OLF); g.lineBetween(0, 42, T, 42); g.lineBetween(0, 58, T, 58);
+        g.fillStyle(0x000000, 0.4); g.fillRect(0, 58, T, 6);
+    });
+    adobeWall('ydWall', false); adobeWall('ydWindow', true);
+    // Lavandería de piedra con el machete recién lavado
+    mk('ydSink', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 58, 10);
+        g.fillStyle(0x8a8478); g.fillRect(6, 20, 52, 34); g.lineStyle(2, OLF); g.strokeRect(6, 20, 52, 34);
+        g.fillStyle(0x5a6a74); g.fillRect(10, 24, 20, 18); g.fillStyle(0x7a9aa8, 0.6); g.fillRect(12, 30, 16, 10);
+        g.lineStyle(1.5, 0x5a554c); for (let y = 25; y < 42; y += 3) g.lineBetween(34, y, 54, y);
+        g.fillStyle(0x9aa2aa); g.fillRect(18, 10, 3, 12); g.fillRect(18, 10, 8, 3);
+        g.fillStyle(0x8f0a1e, 0.85); g.fillEllipse(44, 36, 10, 4); g.fillRect(52, 40, 2, 10);
+        g.lineStyle(3, OLF); g.lineBetween(56, 52, 46, 14); g.lineStyle(2, 0x9aa2aa); g.lineBetween(55, 48, 47, 16);
+        g.fillStyle(0x3a2414); g.fillRect(54, 48, 4, 8);
+    });
+    // Tanque azul de agua de lluvia
+    mk('ydBarrel', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 44, 10);
+        g.fillStyle(0x2a5aa8); g.fillRoundedRect(14, 14, 36, 42, 6); g.lineStyle(2, OLF); g.strokeRoundedRect(14, 14, 36, 42, 6);
+        g.fillStyle(0x3a7ac8); g.fillRect(18, 18, 6, 34);
+        g.lineStyle(2, 0x1a3a7a); g.lineBetween(14, 28, 50, 28); g.lineBetween(14, 44, 50, 44);
+        g.fillStyle(0x1a3a7a); g.fillEllipse(32, 14, 34, 8); g.fillStyle(0x0e1a2a); g.fillEllipse(32, 14, 24, 5);
+    });
+    // Gallinero con una gallina que mira fijo
+    mk('ydCoop', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillRect(6, 54, 54, 8);
+        g.fillStyle(0x5a3a1e); g.fillRect(6, 16, 52, 40); g.lineStyle(2, OLF); g.strokeRect(6, 16, 52, 40);
+        g.fillStyle(0x1a120c); g.fillRect(10, 22, 44, 30);
+        g.fillStyle(0xd8d0c0); g.fillEllipse(26, 42, 14, 10); g.fillCircle(20, 36, 4);
+        g.fillStyle(0xc2172f); g.fillRect(18, 31, 3, 3); g.fillStyle(0xffb020); g.fillTriangle(16, 35, 16, 38, 13, 37);
+        g.lineStyle(1, 0x9aa2aa, 0.6); for (let x = 10; x <= 54; x += 5) g.lineBetween(x, 22, x, 52); for (let y = 22; y <= 52; y += 5) g.lineBetween(10, y, 54, y);
+        const roof = [{ x: 2, y: 18 }, { x: 32, y: 4 }, { x: 62, y: 18 }];
+        g.fillStyle(0x9a3a1e); g.fillPoints(roof, true); g.lineStyle(2, OLF); g.strokePoints(roof, true);
+        g.fillStyle(0xefe3c8); [[44, 58], [50, 60], [12, 59]].forEach(([x, y]) => g.fillEllipse(x, y, 3, 1.5));
+    });
+
+    // El trapiche viejo: piso de tierra, bagazo de caña, la molienda, el alambique y las herramientas
+    const tpEarth = (key, base, seed) => mk(key, T, T, g => {
+        tile(g, base, 0x0c0806);
+        g.fillStyle(0x3a2a1a); [[12 + seed * 3, 14], [44, 20 + seed * 2], [26, 46 - seed], [52 - seed * 4, 50]].forEach(([x, y]) => g.fillCircle(x, y, 1.6));
+        g.fillStyle(0x4a1a10, 0.35); g.fillEllipse(30 + seed * 6, 30, 18, 7);
+    });
+    tpEarth('tpFloorA', 0x2a1e14, 0); tpEarth('tpFloorB', 0x261b12, 3);
+    const bagasse = (key, base, seed) => mk(key, T, T, g => {
+        tile(g, base, 0x0c0806);
+        g.lineStyle(1.5, 0xb8a060, 0.8);
+        for (let i = 0; i < 14; i++) {
+            const x = 4 + ((i * 19 + seed * 7) % 56), y = 6 + ((i * 31 + seed * 5) % 52), a = (i * 1.3 + seed) % Math.PI;
+            g.lineBetween(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8);
+        }
+    });
+    bagasse('tpBagasseA', 0x4a3a20, 0); bagasse('tpBagasseB', 0x46361e, 2);
+    // Molienda de caña (2 casillas): tres rodillos, la palanca para el animal y la caña entrando
+    mk('tpPress', 2 * T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(64, 56, 120, 12);
+        g.fillStyle(0x4a2e18); g.fillRect(30, 38, 68, 16); g.lineStyle(2, OLF); g.strokeRect(30, 38, 68, 16);
+        [44, 64, 84].forEach(x => {
+            g.fillStyle(0x6a6058); g.fillRect(x - 8, 10, 16, 30); g.lineStyle(2, OLF); g.strokeRect(x - 8, 10, 16, 30);
+            g.lineStyle(1, 0x4a4038); for (let y = 14; y < 40; y += 5) g.lineBetween(x - 8, y, x + 8, y);
+        });
+        g.fillStyle(0x3a2412); g.fillRect(30, 4, 68, 8); g.lineStyle(2, OLF); g.strokeRect(30, 4, 68, 8);
+        g.lineStyle(6, OLF); g.lineBetween(64, 6, 126, 0); g.lineStyle(4, 0x6a4a2a); g.lineBetween(64, 6, 126, 0);
+        g.lineStyle(4, OLF); g.lineBetween(4, 30, 36, 26); g.lineBetween(4, 36, 36, 32);
+        g.lineStyle(2, 0x8aa04a); g.lineBetween(4, 30, 36, 26); g.lineBetween(4, 36, 36, 32);
+        g.fillStyle(0xb8a060); g.fillEllipse(110, 50, 26, 10);
+        g.fillStyle(0x6a4a14, 0.8); g.fillRect(40, 50, 48, 4);
+    });
+    // Alambique de cobre sobre el fogón: de aquí salen las puntas
+    mk('tpStill', T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 54, 10);
+        g.fillStyle(0x5a5a62); g.fillRect(12, 40, 30, 16); g.lineStyle(2, OLF); g.strokeRect(12, 40, 30, 16);
+        g.fillStyle(0xff7a1a); g.fillRect(18, 46, 18, 8); g.fillStyle(0xffd24a); g.fillRect(22, 49, 10, 5);
+        g.fillStyle(0xb8642a); g.fillEllipse(27, 30, 30, 24); g.lineStyle(2, OLF); g.strokeEllipse(27, 30, 30, 24);
+        g.fillStyle(0xe08a4a); g.fillEllipse(21, 24, 8, 10);
+        g.fillStyle(0xb8642a); g.fillRect(24, 10, 6, 10); g.lineStyle(2, OLF); g.strokeRect(24, 10, 6, 10);
+        g.lineStyle(4, OLF); g.lineBetween(27, 10, 52, 22); g.lineStyle(2, 0xc8743a); g.lineBetween(27, 10, 52, 22);
+        g.fillStyle(0x8a6a3a); g.fillRect(46, 22, 12, 22); g.lineStyle(2, OLF); g.strokeRect(46, 22, 12, 22);
+        g.fillStyle(0xd8e8e0, 0.6); g.fillRect(50, 48, 7, 9); g.lineStyle(1.5, OLF); g.strokeRect(50, 48, 7, 9);
+        g.lineStyle(1, 0xd8e8e0); g.lineBetween(53, 44, 53, 48);
+    });
+    // Barriles de guarapo fermentando
+    mk('tpBarrel', T, T, g => {
+        g.fillStyle(0x000000, 0.45); g.fillEllipse(32, 58, 58, 10);
+        [[20, 0], [44, 4]].forEach(([x, dy]) => {
+            g.fillStyle(0x6a4424); g.fillRoundedRect(x - 12, 18 + dy, 24, 38 - dy, 5); g.lineStyle(2, OLF); g.strokeRoundedRect(x - 12, 18 + dy, 24, 38 - dy, 5);
+            g.lineStyle(2, 0x3a3a40); g.lineBetween(x - 12, 26 + dy, x + 12, 26 + dy); g.lineBetween(x - 12, 48, x + 12, 48);
+            g.fillStyle(0x8a5a30); g.fillEllipse(x, 18 + dy, 24, 7); g.lineStyle(2, OLF); g.strokeEllipse(x, 18 + dy, 24, 7);
+        });
+        g.fillStyle(0x6a4a14, 0.8); g.fillEllipse(20, 18, 16, 4);
+    });
+    // Atado de caña de azúcar
+    mk('tpCane', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 52, 10);
+        for (let i = 0; i < 7; i++) {
+            const x0 = 14 + i * 6, x1 = 20 + i * 4, y1 = 6 + (i % 3) * 4;
+            g.lineStyle(5, OLF); g.lineBetween(x0, 58, x1, y1);
+            g.lineStyle(3, i % 2 ? 0x8aa04a : 0x9a8a3a); g.lineBetween(x0, 58, x1, y1);
+        }
+        g.lineStyle(1, 0x3a4a1a); for (let y = 16; y < 56; y += 9) g.lineBetween(15, y, 51, y + 1);
+        g.lineStyle(3, 0x6a4a2a); g.lineBetween(13, 40, 53, 40);
+    });
+    // Costales de maíz, uno manchado
+    mk('tpSacks', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 58, 10);
+        [[18, 44, 22, 22], [44, 44, 22, 22], [31, 26, 24, 22]].forEach(([x, y, w, h]) => {
+            g.fillStyle(0xb8a07a); g.fillEllipse(x, y, w, h); g.lineStyle(2, OLF); g.strokeEllipse(x, y, w, h);
+            g.lineStyle(1, 0x8a7450); g.lineBetween(x - w / 3, y - 2, x + w / 3, y - 2);
+        });
+        g.fillStyle(0x8f0a1e, 0.8); g.fillEllipse(44, 50, 8, 4);
+        g.fillStyle(0xd8b830); [[24, 57], [28, 58], [12, 56]].forEach(([x, y]) => g.fillCircle(x, y, 1.5));
+    });
+    // Pared de tablas con machetes, azadón y soga colgados
+    mk('tpTools', T, T, g => {
+        g.fillStyle(0x3a2412); g.fillRect(0, 0, T, T);
+        g.lineStyle(1, 0x2a1a0c); [16, 32, 48].forEach(x => g.lineBetween(x, 0, x, T));
+        g.fillStyle(0x4a2e18); g.fillRect(4, 10, 56, 5); g.lineStyle(1.5, OLF); g.strokeRect(4, 10, 56, 5);
+        [[12, 0x9aa2aa], [24, 0x8a929a]].forEach(([x, c]) => {
+            const blade = [{ x: x - 2, y: 22 }, { x: x + 3, y: 22 }, { x: x + 6, y: 50 }, { x: x + 1, y: 52 }];
+            g.fillStyle(0x3a2414); g.fillRect(x - 2, 14, 4, 8);
+            g.fillStyle(c); g.fillPoints(blade, true); g.lineStyle(1.5, OLF); g.strokePoints(blade, true);
+        });
+        g.lineStyle(3, 0x8a6a3a); g.lineBetween(40, 14, 40, 52); g.fillStyle(0x7a7f88); g.fillRect(34, 50, 12, 5);
+        g.lineStyle(2, 0xb8a07a); g.strokeCircle(52, 30, 7); g.strokeCircle(52, 32, 5);
+        g.fillStyle(0x8f0a1e, 0.85); g.fillRect(17, 46, 3, 8);
+        g.fillStyle(0x000000, 0.35); g.fillRect(0, 56, T, 8);
+    });
+    // Pilar de madera con un farol colgado
+    mk('tpPost', T, T, g => {
+        g.fillStyle(0x000000, 0.4); g.fillEllipse(32, 58, 30, 8);
+        g.fillStyle(0x5a3a1e); g.fillRect(26, 0, 12, 58); g.lineStyle(2, OLF); g.strokeRect(26, 0, 12, 58);
+        g.lineStyle(1, 0x3a2412); g.lineBetween(30, 4, 30, 54); g.lineBetween(35, 10, 34, 50);
+        g.fillStyle(0x7a7f88); g.fillRect(38, 18, 8, 2);
+        g.fillStyle(0x2a2d33); g.fillRect(42, 20, 10, 14); g.fillStyle(0xffd24a, 0.9); g.fillRect(44, 23, 6, 8);
+        g.lineStyle(1.5, OLF); g.strokeRect(42, 20, 10, 14);
+    });
+    // Niebla del río que cruza el tablero
+    mk('fog', 256, 128, g => {
+        for (let i = 0; i < 10; i++) { g.fillStyle(0xc8d4dc, 0.03); g.fillEllipse(128, 64, 256 - i * 22, 128 - i * 11); }
     });
 
     // Luz roja que acompaña al asesino

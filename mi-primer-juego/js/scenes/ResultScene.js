@@ -2,12 +2,12 @@ class ResultScene extends Phaser.Scene {
     constructor() { super('Result'); }
 
     create(data) {
-        drawCinemaBackdrop(this);
+        drawQuitoBackdrop(this);
         const world = WORLDS[data.world], next = WORLDS[data.world + 1];
         const hasNext = data.level + 1 < world.levels.length;
         const last = data.level === (world.planned || world.levels.length) - 1;
         const nextWorld = !hasNext && next && next.levels.length && worldUnlocked(data.world + 1);
-        addTitle(this, data.finalKilled ? (last ? 'World complete' : `Level ${data.world + 1}-${data.level + 1} complete`) : `Level ${data.world + 1}-${data.level + 1} cleared`, 116, '62px');
+        addTitle(this, data.finalKilled ? (last ? 'Caso cerrado' : `Nivel ${data.world + 1}-${data.level + 1} completo`) : `Nivel ${data.world + 1}-${data.level + 1} superado`, 116, '62px');
 
         // Estrellas
         for (let i = 0; i < 3; i++) {
@@ -18,9 +18,9 @@ class ResultScene extends Phaser.Scene {
         }
 
         const rows = [
-            [`Victims (${data.victims} × 1000)`, data.killPoints],
-            [`Efficiency (${data.moves} moves, par ${data.par})`, data.efficiency],
-            ['Last victim', data.finalKilled ? data.finalBonus : 'escaped'],
+            [`Víctimas (${data.victims} × 1000)`, data.killPoints],
+            [`Eficiencia (${data.moves} movimientos, mínimo ${data.par})`, data.efficiency],
+            ['Último sobreviviente', data.finalKilled ? data.finalBonus : 'escapó'],
             ['Total', data.total]
         ];
         rows.forEach(([k, v], i) => {
@@ -31,16 +31,16 @@ class ResultScene extends Phaser.Scene {
             this.add.text(580, y, String(v), style).setOrigin(1, 0.5);
         });
 
-        const note = data.newBest ? 'New high score!' :
-            (data.finalKilled ? `High score: ${GameSettings.best}` : 'Catch the last victim for the top score.');
+        const note = data.newBest ? '¡Nuevo récord!' :
+            (data.finalKilled ? `Récord: ${GameSettings.best}` : 'Atrapa al último sobreviviente para el puntaje máximo.');
         this.add.text(W / 2, 420, note, { fontFamily: FONT_BODY, fontSize: '18px', color: '#ff2a45' }).setOrigin(0.5);
 
         // Siguiente nivel (si queda alguno), reintentar y menú
         const actions = [];
-        if (hasNext) actions.push(['Next level', () => this.scene.start('Game', { world: data.world, level: data.level + 1 })]);
-        else if (nextWorld) actions.push(['Next world', () => this.scene.start('Game', { world: data.world + 1, level: 0 })]);
-        actions.push(['Retry', () => this.scene.start('Game', { world: data.world, level: data.level })]);
-        actions.push(['Level select', () => this.scene.start('LevelSelect')]);
+        if (hasNext) actions.push(['Siguiente nivel', () => this.scene.start('Game', { world: data.world, level: data.level + 1 })]);
+        else if (nextWorld) actions.push(['Siguiente caso', () => this.scene.start('Game', { world: data.world + 1, level: 0 })]);
+        actions.push(['Reintentar', () => this.scene.start('Game', { world: data.world, level: data.level, skipIntro: true })]);
+        actions.push(['Elegir nivel', () => this.scene.start('LevelSelect')]);
         const top = actions.length === 3 ? 466 : 482;
         const buttons = actions.map(([label, fn], i) => makeButton(this, W / 2, top + i * 56, label, fn, { h: 46 }));
         setupMenuNav(this, buttons, () => this.scene.start('LevelSelect'));
